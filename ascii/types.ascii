@@ -1,0 +1,17 @@
+module ascii_cli.types
+
+type Path = Text
+type ExitCode = Integer
+
+enum ToolError
+  SpecNotFound
+  InvalidSpec
+  SkillNotEmbedded
+  InstallFailed
+  UsageError
+
+relationships none: plain value types with no inheritance or ownership between them
+
+const CleanExit: ExitCode = 0
+const FindingsExit: ExitCode = 1
+const FailureExit: ExitCode = 2

@@ -2,7 +2,29 @@
 
 ASCII-lang is a target-independent language for describing software behavior to people and coding LLMs. Write the authoritative project definition in `ascii/`; use that same definition to guide reviewed implementations in Go, Rust, or other target languages. ASCII-lang describes intent, not executable behavior or a guarantee of correctness.
 
-The language specification, including syntax, types, requirements, examples, high-level ASCII architecture diagrams, relationship diagrams for `is-a`, `has-a`, and composition, visual lifeline sequence diagrams with optional `alt` and `loop` frames, method traces, control-flow diagrams, decision trees, logic expressions, project organization, and translation rules, is in [ASCII-LANG-SPEC.md](ASCII-LANG-SPEC.md).
+The language specification, including syntax, types, requirements, examples, high-level ASCII architecture diagrams, relationship diagrams for `is-a`, `has-a`, and composition, visual lifeline sequence diagrams with optional `alt` and `loop` frames, method traces, control-flow diagrams, decision trees, logic expressions, project organization, and translation rules, is in [specs/ASCII.md](specs/ASCII.md).
+
+## Command-line tool
+
+The `ascii` binary validates specifications and serves the language rules, so agents and CI read the same versioned source of truth. Build it with `go build ./cmd/ascii` or `make release`.
+
+```sh
+ascii validate              # validate ascii/ recursively
+ascii validate --strict     # treat policy warnings as failures
+ascii validate --json       # stable JSON report for CI and agents
+ascii validate --codes      # list finding codes, layers, and severities
+
+`ascii validate --codes` prints the current rule registry; the versioned codes come from the binary itself. The `ascii` command name shadows the classic `ascii(1)` utility on a few Linux distributions only; prefer Go's `GOPATH/bin` or package-manager paths, which take precedence.
+ascii spec                  # full language specification
+ascii rules                 # condensed rules checklist
+ascii skill install         # upsert skills for every detected agent
+```
+
+Exit codes are `0` for a clean run, `1` when findings fail validation, and `2` for usage or I/O errors. Specification files and skill directories are never rewritten by `validate`; `skill install` writes only inside its destination.
+
+## LLM skill
+
+Four skills live in [`skills/`](skills/README.md): `ascii-ideate`, `ascii-change`, `ascii-review`, and `ascii-bootstrap`. The binary embeds them and installs them for every detected agent with `ascii skill install`.
 
 ## Example
 

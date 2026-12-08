@@ -1,0 +1,82 @@
+module task_board.store
+
+use task_board.types
+
+feature TaskRepository
+  input: None
+  output: None
+
+  state tasks: List<Task>
+  state next_id: TaskID
+
+  relationships repository-state
+    +----------------+  composition 0..*  +------+
+    | TaskRepository |===================>| Task |
+    +----------------+ owns task lifetime +------+
+    | next ID counter|                    +------+
+    +----------------+
+
+  architecture repository-boundary
+    +--------------+      +----------------------+
+    | Task Service |----->|   Task Repository    |
+    +--------------+      |  ordered task state  |
+                          |  monotonic next ID   |
+                          +----------------------+
+
+  MUST initialize with no tasks and next_id equal to 1.
+  MUST assign IDs monotonically and never reuse an ID, including after deletion.
+  MUST reject an insertion if the next ID cannot be represented as a TaskID, without changing state.
+  MUST preserve task insertion order in FindAll results.
+  MUST return values or copies so callers cannot mutate repository state without calling a repository operation.
+  MUST NOT persist data outside process memory.
+
+  operation Insert(task: Task) -> Task
+    MUST assign the current next_id to task.id, append it, and increment next_id exactly once.
+    MUST raise IDExhausted without changing state when next_id is not representable as TaskID.
+    algorithm
+      task.id := next_id
+      append task to tasks
+      next_id := next_id + 1
+      return task
+
+  operation FindByID(id: TaskID) -> ?Task
+    algorithm
+      return the task with matching id, or None
+
+  operation FindAll(filter: TaskFilter) -> List<Task>
+    MUST return matching tasks in insertion order.
+    algorithm
+      result := empty list
+      for each task in tasks in insertion order:
+        if task matches every present filter field:
+          append task to result
+      return result
+
+  operation Save(task: Task) -> ?Task
+    MUST replace the stored task with matching ID and return the saved task.
+    MUST return None if no task has that ID.
+    algorithm
+      find task with matching id
+      if not found:
+        return None
+      replace stored task
+      return saved task
+
+  operation Delete(id: TaskID) -> Boolean
+    MUST remove the matching task and return true when found.
+    MUST return false and leave state unchanged when not found.
+    algorithm
+      find task with matching id
+      if not found:
+        return false
+      remove task without reordering remaining tasks
+      return true
+
+  example insert-assigns-monotonic-ids
+    Insert(Task(0, "First", "low", false)) => Task(1, "First", "low", false)
+    Insert(Task(0, "Second", "low", false)) => Task(2, "Second", "low", false)
+
+  logic repository-invariants
+    scope: after initialization and every operation
+    task IDs are unique AND every stored task ID is less than next_id
+    stored task order equals relative insertion order

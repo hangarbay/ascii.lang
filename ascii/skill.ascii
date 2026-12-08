@@ -1,0 +1,74 @@
+module ascii_cli.skill
+
+use ascii_cli.types
+
+feature SkillDistribution
+  input: None
+  output: None
+
+  architecture skill-distribution
+    +--------+        +----------------------+        +----------------------+
+    | Agent  |------->| ascii command        |------->| agent skill directory|
+    | Setup  |        | skill install        |        | agent skills/        |
+    +--------+        +----------------------+        +----------------------+
+
+  relationships none: the command copies embedded files and keeps no state
+
+  sequence install-skill
+        +----------+         +--------------+           +------------+
+        | Agent    |         | ASCIICommand |           | SkillDir   |
+        +----+-----+         +------+-------+           +-----+------+
+             |                      |                         |
+             | ascii skill install  |                         |
+             |--------------------->|                         |
+             |                      | write ascii-* skills    |
+             |                      |------------------------>|
+             |                      | installed               |
+             |                      |<------------------------|
+             | ok                   |                         |
+             |<---------------------|                         |
+             |                      |                         |
+
+  MUST embed every bundled skill directory in the binary.
+  MUST write only inside a detected agent skill directory.
+  MUST detect installed agents by the presence of their skill root: claude at
+  .claude/skills below the home directory, and crush at crush/skills below the
+  XDG config home.
+  MUST install the bundled skills into every detected agent directory.
+  MUST upsert: existing skill files are replaced with the bundled versions.
+  MUST report each agent and directory it wrote to.
+  MUST NOT accept flags or positional arguments.
+
+  operation DetectTargets() -> List<Path>
+    MUST return the skill root of every installed agent, and an empty list when
+    none is installed.
+    algorithm
+      for each known agent:
+        if its config directory exists:
+          append its skills directory
+      return the collected directories
+
+  operation SkillInstall(destination: Path) -> None
+    MUST create the destination when absent.
+    MUST replace any existing skill file it writes.
+    MUST raise InstallFailed when no agent is detected.
+    algorithm
+      write every embedded skill directory into destination
+      return None
+
+  decision install-destination
+    if any agent is detected -> install into every detected agent
+    else -> raise InstallFailed and report that no agent was found
+
+  example detected-agents
+    claude and crush both installed
+    ascii skill install
+    => exit 0, four skills written into ~/.claude/skills and crush/skills
+
+  example repeat-install
+    ascii skill install twice in a row
+    => exit 0 both times, skills upserted from the running binary
+
+  example no-agent
+    ascii skill install with no agent installed
+    => exit 2, InstallFailed reporting that no agent was found

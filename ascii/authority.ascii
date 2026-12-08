@@ -1,0 +1,53 @@
+module ascii_cli.authority
+
+feature SpecAuthority
+  input: None
+  output: Text
+
+  architecture authority-boundary
+    +--------+        +--------------------+        +----------------------+
+    | Agent  |------->| ascii command      |------->| embedded resources   |
+    | Human  |        | spec / rules       |        | spec and rules       |
+    +--------+        +--------------------+        +----------------------+
+
+  relationships none: the command serves static embedded text and owns no state
+
+  sequence serve-spec
+        +---------+        +--------------+
+        | Agent   |        | ASCIICommand |
+        +----+----+        +------+-------+
+             |                    |
+             | ascii spec         |
+             |------------------->|
+             | embedded spec text |
+             |<-------------------|
+             |                    |
+
+  MUST serve the language specification embedded in the running binary.
+  MUST NOT read the specification from the filesystem or the network.
+  MUST serve the agent rules used by the review skill.
+  MUST keep those agent rules as a restatement of the language's core MUSTs
+  rather than a source of new obligations.
+  MUST print plain UTF-8 text to stdout with no decoration or paging.
+  MUST return exit code 0 on success.
+  MUST exit 2 with no partial document when embedded content is missing.
+  SHOULD keep agent rules short enough to read in full before a task.
+  SHOULD present rules as a numbered checklist grouped by authoring concern so a
+  reader can act on one group at a time.
+
+  decision content-source
+    if embedded specification is present -> print it and exit 0
+    else -> print an internal error to stderr and exit 2
+
+  decision spec-or-rules
+    if the caller wants the full authority, examples, or diagrams -> serve spec
+    if the caller wants a short normative checklist before a task -> serve rules
+    else -> serve spec, because it is the complete document
+
+  example read-rules
+    ascii rules
+    => exit 0, agent rules on stdout
+
+  example read-spec
+    ascii spec
+    => exit 0, full language specification on stdout

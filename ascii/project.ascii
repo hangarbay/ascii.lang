@@ -1,0 +1,83 @@
+module ascii_cli
+
+use ascii_cli.types
+use ascii_cli.validate
+use ascii_cli.authority
+use ascii_cli.skill
+
+feature ASCIICommand
+  input: None
+  output: None
+
+  architecture cli-overview
+    +--------+        +----------------------+        +---------------------+
+    | Agent  |------->| ascii command        |        | ascii/ specs        |
+    | CI     |        | validate             |------->| module graph        |
+    | Human  |        | spec / rules         |        +---------------------+
+    +--------+        | skill install        |
+                      +----------------------+
+                                 v
+                          +----------------------+
+                          | findings + exit      |
+                          | text or JSON         |
+                          +----------------------+
+
+  relationships component-composition
+    +--------------+
+    | ASCIICommand |
+    +------+-------+
+           |
+           +---- composition 1 ----> ASCIIValidator
+           |
+           +---- composition 1 ----> SpecAuthority
+           |
+           +---- composition 1 ----> SkillDistribution
+
+  sequence validate-run
+        +----------+           +--------------+         +----------------+
+        | Agent    |           | ASCIICommand |         | ASCIIValidator |
+        +----+-----+           +------+-------+         +-------+--------+
+             |                        |                         |
+             | ascii validate         |                         |
+             |----------------------->|                         |
+             |                        | Validate(paths)         |
+             |                        |------------------------>|
+             |                        |                         |  walk ascii/, parse
+             |                        |<------------------------|
+             | exit code              |                         |
+             |<-----------------------|                         |
+             |                        |                         |
+
+  MUST expose exactly the subcommands validate, spec, rules, and skill.
+  MUST be a single distributable binary with no configuration file, network
+  access, or external service dependency.
+  MUST exit 0 on success, 1 when the requested operation reports spec findings,
+  and 2 for usage, I/O, or internal errors.
+  MUST write diagnostics to stderr and command output to stdout.
+  MUST NOT modify specs, user code, or skill directories except through skill
+  install, and then only within the destination directory.
+  MUST embed the language specification, agent rules, and skill directory in
+  the binary so served text matches the running version.
+  MUST print the version for --version and usage guidance for help.
+  SHOULD report findings with a stable code, file, and line where available.
+  MUST print human-readable findings by default and a stable JSON document when
+  validate is given --json.
+
+  decision subcommand-dispatch
+    if no subcommand or help requested -> print usage to stdout and exit 0
+    if subcommand is unknown -> print usage error to stderr and exit 2
+    if subcommand is validate -> run validator and return its exit code
+    if subcommand is validate with --strict -> warning findings also count as
+    failures
+    if subcommand is validate with --codes -> print the finding registry and exit 0
+    if subcommand is spec or rules -> print embedded text to stdout and exit 0
+    if subcommand is skill install -> detect agents and install skills
+    else -> exit 2 with UsageError
+
+  example clean-run
+    ascii validate in a project whose ascii/ specs are valid
+    => exit 0, no findings
+
+  example unknown-subcommand
+    ascii deploy
+    => exit 2, usage error on stderr

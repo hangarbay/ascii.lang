@@ -1,0 +1,117 @@
+module task_board.api
+
+use task_board.types
+use task_board.service
+
+feature TaskHTTPAPI
+  input: HTTPRequest
+  output: HTTPResponse
+
+  architecture http-boundary
+    +-------------------+       +-------------------+       +-------------------+
+    | HTTP client       |------>| Router / Handler  |------>|   Task Service    |
+    | JSON requests     |       | decode, validate  |       | domain operations |
+    +-------------------+       +---------+---------+       +-------------------+
+                                          |
+                                          v
+                                +-------------------+
+                                | JSON response     |
+                                | status + body     |
+                                +-------------------+
+
+  relationships api-boundary
+    +-------------+           +-------------+
+    | TaskHTTPAPI |  has-a 1  | TaskService |
+    +-------------+---------->+-------------+
+
+  MUST expose only the routes defined by this module.
+  MUST treat HTTPRequest and HTTPResponse as external concepts supplied by the target HTTP runtime, not as domain types.
+  MUST decode request bodies as JSON and reject malformed JSON with 400 and ErrorBody.
+  MUST return JSON for every response with a body; DELETE success returns 204 with no body.
+  MUST NOT expose internal error details beyond the declared TaskError names and messages.
+  MUST NOT return a success status when the requested operation fails.
+
+  operation CreateTaskRoute(request: HTTPRequest) -> HTTPResponse
+    MUST accept POST /tasks with JSON object fields title: Text and priority: Text.
+    MUST return 201 with the created Task JSON on success.
+    MUST return 400 with ErrorBody for InvalidTitle, InvalidPriority, IDExhausted, or malformed JSON.
+    MUST return ErrorBody("InvalidTitle") when both title and priority are invalid.
+    MUST return ErrorBody("IDExhausted") if the repository cannot allocate an ID.
+    algorithm
+      decode request JSON
+      if malformed:
+        return 400 ErrorBody("malformed JSON")
+      task := TaskService.CreateTask(title, priority)
+      if service raises InvalidTitle or InvalidPriority:
+        return 400 ErrorBody(error name)
+      return 201 task JSON
+
+  operation ListTasksRoute(request: HTTPRequest) -> HTTPResponse
+    MUST accept GET /tasks.
+    MAY accept query parameters priority and completed as filters.
+    MUST return 200 with a JSON array, including an empty array when no tasks match.
+    MUST return 400 for an unsupported priority or invalid completed value.
+    algorithm
+      parse optional query filters
+      if a filter value is invalid:
+        return 400 ErrorBody("invalid filter")
+      tasks := TaskService.ListTasks(filter)
+      return 200 JSON array of tasks
+
+  operation CompleteTaskRoute(request: HTTPRequest) -> HTTPResponse
+    MUST accept PATCH /tasks/{id} with JSON object {"completed": true}.
+    MUST return 200 and the updated task when the ID exists.
+    MUST return 404 with ErrorBody when the ID does not exist.
+    MUST return 400 for a malformed or non-positive ID, malformed JSON, or a completed value other than true.
+    algorithm
+      parse positive task ID from path
+      if ID is malformed:
+        return 400 ErrorBody("invalid task ID")
+      decode body
+      if body is malformed or completed is not true:
+        return 400 ErrorBody("invalid completion request")
+      task := TaskService.CompleteTask(id)
+      if service raises TaskNotFound:
+        return 404 ErrorBody("TaskNotFound")
+      return 200 task JSON
+
+  operation DeleteTaskRoute(request: HTTPRequest) -> HTTPResponse
+    MUST accept DELETE /tasks/{id}.
+    MUST return 204 with no body when the ID exists.
+    MUST return 404 with ErrorBody when the ID does not exist.
+    MUST return 400 for a malformed or non-positive ID.
+    algorithm
+      parse positive task ID from path
+      if ID is malformed or not positive:
+        return 400 ErrorBody("invalid task ID")
+      TaskService.DeleteTask(id)
+      if service raises TaskNotFound:
+        return 404 ErrorBody("TaskNotFound")
+      return 204 with no body
+
+  example not-found-mapping
+    PATCH /tasks/404 {"completed":true}
+    => 404 {"error":"TaskNotFound"}
+
+  decision route-result
+    if request is malformed or invalid -> return 400 JSON error
+    if operation succeeds and is creation -> return 201 JSON resource
+    if operation succeeds and is deletion -> return 204 empty response
+    if operation succeeds and is listing or completion -> return 200 JSON result
+    if a validly formed task ID has no matching task -> return 404 JSON error
+    else -> return 404 JSON error for an unknown route
+
+  sequence not-found-mapping
+    +--------+       +-------------+       +-------------+
+    | Client |       | TaskHTTPAPI |       | TaskService |
+    +---+----+       +------+------+       +------+------+
+        |                   |                     |
+        | PATCH /tasks/404  |                     |
+        |------------------>|                     |
+        |                   | CompleteTask(404)   |
+        |                   |-------------------->|
+        |                   | TaskNotFound        |
+        |                   |<--------------------|
+        | 404 JSON error    |                     |
+        |<------------------|                     |
+        |                   |                     |

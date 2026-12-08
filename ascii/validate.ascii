@@ -1,0 +1,130 @@
+module ascii_cli.validate
+
+use ascii_cli.types
+
+type LineNumber = Integer
+type Column = Integer
+type FindingCode = Text
+
+enum FindingSeverity
+  Error
+  Warning
+
+type Finding = {
+  code: FindingCode,
+  severity: FindingSeverity,
+  path: Path,
+  line: ?LineNumber,
+  column: ?Column,
+  message: Text
+}
+
+feature ASCIIValidator
+  input: List<Path>
+  output: List<Finding>
+
+  architecture validator-internals
+    +--------+      +----------------------+      +----------------------+
+    | Caller |----->|  discovery           |----->|  parser per module   |
+    +--------+      |  explicit or ascii/  |      |  structure + names   |
+                    +----------------------+      +----------------------+
+                               |                             |
+                               v                             v
+                    +----------------------+      +----------------------+
+                    |  module graph        |----->|  findings + exit     |
+                    |  use resolution      |      |  text or JSON        |
+                    +----------------------+      +----------------------+
+
+  relationships none: the validator is stateless and owns no domain entities
+
+  sequence validate-with-findings
+        +----------+           +--------------+         +----------------+
+        | Caller   |           | ASCIICommand |         | ASCIIValidator |
+        +----+-----+           +------+-------+         +-------+--------+
+             |                        |                         |
+             | ascii validate         |                         |
+             |----------------------->|                         |
+             |                        | Validate([])            |
+             |                        |------------------------>|
+             |                        | findings, exit 1        |
+             |                        |<------------------------|
+             | exit 1 + findings      |                         |
+             |<-----------------------|                         |
+             |                        |                         |
+
+  MUST accept explicit files or directories, otherwise discover recursively
+  from the project's ascii/ directory.
+  MUST report every finding it can determine in one run rather than stopping at
+  the first finding in a file.
+  MUST return exit code 0 when no Error findings exist and 1 when at least one
+  Error finding exists.
+  MUST treat Warning findings as non-failing unless --strict is passed, in which
+  case any Warning also produces exit code 1.
+  MUST NOT rewrite, reformat, or create specs during validation.
+  MUST order findings by path, then line, then column for stable output.
+  MUST print human-readable findings by default and exit 2 for I/O failures or
+  unreadable paths, distinct from spec findings.
+  SHOULD emit one finding per violated rule occurrence, each with a stable code.
+  SHOULD keep every Error aligned with a MUST in the language specification.
+
+  operation Validate(paths: List<Path>, strict: Boolean, json: Boolean) -> ExitCode
+    MUST run every rule layer and collect findings before deciding the exit code.
+    MUST print findings as text by default and as one JSON document when json
+    output is requested.
+    algorithm
+      discovered := discovery(paths)
+      for each spec in discovered:
+        parse into a document or record its structural findings
+      resolve uses into a module graph and report cycles
+      run diagram and policy rules over parsed documents
+      sort findings
+      print findings
+      if any Error finding exists: return 1
+      if strict and any Warning finding exists: return 1
+      return 0
+
+  operation Rules() -> List<FindingCode>
+    MUST list every finding code this version can emit with its rule layer and
+    default severity, so agents can reason about validation without guessing.
+
+  decision discovery
+    if explicit paths are given -> validate only those paths
+    else if ascii/ exists -> walk ascii/ recursively for .ascii files
+    else -> raise SpecNotFound with guidance to create ascii/
+
+  decision severity
+    if the finding comes from the lexical, structural, semantic, or diagram layer
+    -> Error
+    if the finding comes from the policy layer -> Warning
+    else -> Error, because an unclassified finding is a validator defect
+
+  logic clean-exit
+    scope: every completed Validate call without --strict
+    exit code is 0 IFF no Error findings were reported
+
+  invariant findings-are-complete
+    every Error reported maps to a violated MUST in the language specification
+
+  example clean-project
+    ascii/order.ascii declares module order with one valid feature
+    => no findings, exit 0
+
+  example missing-ascii-directory
+    project has no ascii/ directory and no explicit path
+    => raise SpecNotFound, exit 2
+
+  example duplicate-feature
+    ascii/a.ascii declares feature Group twice
+    => SEM001 Error at the second declaration, exit 1
+
+  example misaligned-lifelines
+    a sequence message row omits the third participant lifeline
+    => DGM002 Error, exit 1
+
+  example strict-policy
+    ascii/b.ascii feature lacks an architecture block
+    => STY001 Warning, exit 0 without --strict and exit 1 with --strict
+
+  example json-output
+    ascii validate --json
+    => one JSON document with findings and summary counts, exit 1 when errors exist

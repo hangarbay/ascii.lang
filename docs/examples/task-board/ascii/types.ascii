@@ -1,0 +1,39 @@
+module task_board.types
+
+type TaskID = Integer
+
+type Task = { id: TaskID, title: Text, priority: Priority, completed: Boolean }
+
+type TaskFilter = { priority: ?Priority, completed: ?Boolean }
+
+type ErrorBody = { error: Text }
+
+relationships task-domain
+  +------------+  has-a 1  +----------+
+  |    Task    |---------->| Priority |
+  +------------+           +----------+
+
+  +------------+  has-a 0..1  +----------+
+  | TaskFilter |------------->| Priority |
+  +------------+               +----------+
+
+  +------------+  has-a 0..1  +---------+
+  | TaskFilter |------------->| Boolean |
+  +------------+               +---------+
+
+enum Priority
+  Low
+  Normal
+  High
+
+type ExternalMessage = { }
+
+type HTTPRequest = ExternalMessage
+
+type HTTPResponse = ExternalMessage
+
+enum TaskError
+  InvalidTitle
+  InvalidPriority
+  TaskNotFound
+  IDExhausted

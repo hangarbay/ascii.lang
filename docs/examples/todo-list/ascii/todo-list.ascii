@@ -1,0 +1,183 @@
+module todo_list
+
+type TaskId = Integer
+
+type Task = { id: TaskId, title: Text, completed: Boolean }
+
+enum TaskError
+  EmptyTitle
+  TaskNotFound
+
+feature TodoList
+  input: None
+  output: None
+
+  state tasks: List<Task>
+
+  architecture todo-list
+    +--------------------+       +-----------------------+
+    |       Caller       |------>|       TodoList        |
+    | add / complete /   |       | validate and manage   |
+    | remove / list      |       | task state            |
+    +--------------------+       +-----------+-----------+
+                                              |
+                                              v
+                                    +---------------------+
+                                    |  Task collection    |
+                                    |  ordered tasks and  |
+                                    |  next task ID       |
+                                    +---------------------+
+
+  relationships todo-domain
+    +----------+  composition 0..*  +------+
+    | TodoList |===================>| Task |
+    +----------+ owns task lifecycle +------+
+
+  MUST preserve insertion order when listing tasks.
+  MUST assign each newly created task an ID greater than every ID previously assigned by this list.
+  MUST begin assigning IDs at 1 for an empty list.
+  MUST NOT reuse an ID after a task is removed.
+  MUST reject a title containing only whitespace with EmptyTitle.
+  MUST trim leading and trailing whitespace from a stored title.
+  MUST NOT mutate a task or list passed in by the caller.
+  SHOULD keep operations in memory only; persistence is outside this example's scope.
+
+  invariant task-ids-unique
+    every task ID is unique AND task IDs are positive
+
+  operation AddTask(title: Text) -> Task
+    MUST return the created task with completed = false.
+    MUST append the created task to the end of the list.
+    MUST raise EmptyTitle if title contains only whitespace.
+    algorithm
+      normalized_title := trim(title)
+      if normalized_title is empty:
+        raise EmptyTitle
+      next_id := one greater than the greatest ID ever assigned, or 1 if none
+      task := Task(next_id, normalized_title, false)
+      append task to tasks
+      return task
+
+  operation ListTasks() -> List<Task>
+    MUST return all current tasks in insertion order.
+    MUST return a copy that the caller can modify without changing internal state.
+    algorithm
+      return a copy of tasks
+
+  operation CompleteTask(id: TaskId) -> Task
+    MUST set completed to true for the task with the given ID and return that task.
+    MUST raise TaskNotFound if no current task has the given ID.
+    algorithm
+      find task whose id equals id
+      if no task exists:
+        raise TaskNotFound
+      set task.completed to true
+      return task
+
+  operation RemoveTask(id: TaskId) -> None
+    MUST remove the task with the given ID.
+    MUST raise TaskNotFound if no current task has the given ID.
+    algorithm
+      find task whose id equals id
+      if no task exists:
+        raise TaskNotFound
+      remove task from tasks
+
+  sequence add-task-success
+    +--------+                           +----------+
+    | Caller |                           | TodoList |
+    +----+---+                           +-----+----+
+         |                                     |
+         | AddTask(title)                      |
+         |------------------------------------>|
+         | Task(1, title, false)               |
+         |<------------------------------------|
+         |                                     |
+
+  sequence add-task-rejected
+    +--------+                      +----------+
+    | Caller |                      | TodoList |
+    +----+---+                      +-----+----+
+         |                                |
+         | AddTask("  ")                  |
+         |------------------------------->|
+         | raise EmptyTitle               |
+         |<-------------------------------|
+         |                                |
+
+  sequence complete-task-success
+    +--------+                          +----------+
+    | Caller |                          | TodoList |
+    +----+---+                          +-----+----+
+         |                                    |
+         | CompleteTask(1)                    |
+         |----------------------------------->|
+         | Task(1, title, true)               |
+         |<-----------------------------------|
+         |                                    |
+
+  sequence complete-task-not-found
+    +--------+                        +----------+
+    | Caller |                        | TodoList |
+    +----+---+                        +-----+----+
+         |                                  |
+         | CompleteTask(404)                |
+         |--------------------------------->|
+         | raise TaskNotFound               |
+         |<---------------------------------|
+         |                                  |
+
+  trace add-remove-add
+    input: empty todo list
+    call AddTask("First")
+    state next ID = 2
+    return Task(1, "First", false)
+    call RemoveTask(1)
+    state tasks = []
+    state next ID = 2
+    call AddTask("Second")
+    return Task(2, "Second", false)
+
+  decision add-task-title
+    if trimmed title is empty -> raise EmptyTitle without changing state
+    else -> allocate next ID, append task, and return it
+
+  flow complete-task
+    start -> find-task
+    find-task -> not-found : task with ID does not exist
+    find-task -> mark-complete : task with ID exists
+    mark-complete -> return-task : set completed to true
+    return-task -> end : return updated task
+    not-found -> end : raise TaskNotFound without changing state
+
+  flow remove-task
+    start -> find-task
+    find-task -> not-found : task with ID does not exist
+    find-task -> remove : task with ID exists
+    remove -> end : remove task and return None
+    not-found -> end : raise TaskNotFound without changing state
+
+  decision task-lookup
+    if a task with the requested ID exists -> perform the requested mutation
+    else -> raise TaskNotFound and preserve state
+
+  logic list-invariants
+    scope: after initialization and every operation
+    every current task ID is unique AND positive
+    every current task title contains non-whitespace text
+    every assigned ID is less than the next ID to assign
+    task order equals the relative insertion order of remaining tasks
+
+  example add-and-complete
+    initial tasks: []
+    AddTask("  Buy milk  ") => Task(1, "Buy milk", false)
+    CompleteTask(1) => Task(1, "Buy milk", true)
+    ListTasks() => [Task(1, "Buy milk", true)]
+
+  example reject-empty-title
+    AddTask("   ") => raise EmptyTitle
+
+  example IDs-are-not-reused
+    AddTask("First") => Task(1, "First", false)
+    RemoveTask(1) => None
+    AddTask("Second") => Task(2, "Second", false)
