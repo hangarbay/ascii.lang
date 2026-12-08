@@ -64,6 +64,8 @@ feature ASCIICommand
   named ascii-<tag>-<os>-<arch>.tar.gz for darwin/linux on amd64/arm64 plus a
   checksums.txt whose sha256 sums cover every attached archive, so the installer
   can verify what it downloads.
+  MUST run tests, vet, spec validation, and a build on every push to main and
+  pull request targeting main, without publishing a release.
   MUST produce a release automatically on the tag: run the project tests, build
   the archives with CGO disabled, and attach exactly those archives and the
   checksums.txt; a failed build publishes no partial release.
