@@ -1,0 +1,82 @@
+module calculator
+
+enum ArithmeticError
+  DivisionByZero
+
+feature Calculator
+  input: None
+  output: None
+
+  architecture calculator
+    +--------+       +-----------------------+
+    | Caller |------>| Calculator operations |
+    +--------+       | Add / Subtract /      |
+                     | Multiply / Divide     |
+                     +-----------+-----------+
+                                 |
+                                 v
+                     +-----------------------+
+                     | Integer result or     |
+                     | DivisionByZero error  |
+                     +-----------------------+
+
+  MUST perform addition, subtraction, multiplication, and integer division on signed integers.
+  MUST use mathematical integer results; integer division truncates toward zero.
+  MUST raise DivisionByZero for division when the divisor is zero.
+  MUST NOT modify either operand.
+
+  operation Add(left: Integer, right: Integer) -> Integer
+    algorithm
+      return left + right
+
+  operation Subtract(left: Integer, right: Integer) -> Integer
+    algorithm
+      return left - right
+
+  operation Multiply(left: Integer, right: Integer) -> Integer
+    algorithm
+      return left * right
+
+  operation Divide(left: Integer, right: Integer) -> Integer
+    MUST raise DivisionByZero when right equals zero.
+    algorithm
+      if right equals zero:
+        raise DivisionByZero
+      return left divided by right, truncated toward zero
+
+  decision division
+    if divisor equals zero -> raise DivisionByZero
+    else -> return quotient truncated toward zero
+
+  sequence divide-success
+    +--------+       +-------------+
+    | Caller |       | Calculator  |
+    +---+----+       +------+------+
+        |                   |
+        | Divide(-7, 3)     |
+        |------------------>|
+        | -2                |
+        |<------------------|
+        |                   |
+
+  sequence divide-by-zero
+    +--------+       +----------------+
+    | Caller |       | Calculator     |
+    +---+----+       +-------+--------+
+        |                    |
+        | Divide(4, 0)       |
+        |------------------->|
+        | DivisionByZero     |
+        |<-------------------|
+        |                    |
+
+  logic division-contract
+    scope: Divide(left, right) returns successfully
+    right is not zero AND result * right + remainder = left
+    absolute value of remainder < absolute value of right
+
+  example negative-division
+    Divide(-7, 3) => -2
+
+  example division-by-zero
+    Divide(4, 0) => raise DivisionByZero

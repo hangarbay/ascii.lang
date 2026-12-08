@@ -1,0 +1,100 @@
+module task_board
+
+use task_board.types
+use task_board.store
+use task_board.service
+use task_board.api
+
+feature TaskBoardApplication
+  input: None
+  output: None
+
+  architecture task-board-overview
+    +-------------------+       +-------------------+       +-------------------+
+    |      Client       |------>|    HTTP API       |------>|   Task Service    |
+    | REST/JSON         |       | routes and DTOs   |       | rules and workflow|
+    +-------------------+       +-------------------+       +---------+---------+
+                                                                    |
+                                                                    v
+                                                        +-------------------+
+                                                        |   Task Repository |
+                                                        | in-memory state   |
+                                                        +-------------------+
+
+  MUST expose the API routes declared in task_board.api.
+  MUST apply service rules declared in task_board.service for every request path.
+  MUST use only in-memory storage; restarting the process discards all tasks.
+  MUST return JSON responses with the status and shape declared by each API operation.
+  MUST NOT expose internal repository data for direct mutation by callers.
+
+  sequence create-and-list
+    +--------+       +---------+       +-------------+       +------------+
+    | Client |       | HTTP API|       |Task Service |       | Repository |
+    +---+----+       +----+----+       +------+------+       +-----+------+
+        |                 |                   |                    |
+        | POST /tasks     |                   |                    |
+        |---------------->|                   |                    |
+        |                 | CreateTask(input)|                    |
+        |                 |------------------>|                    |
+        |                 |                   | Insert(task)       |
+        |                 |                   |------------------->|
+        |                 |                   | created task       |
+        |                 |                   |<-------------------|
+        |                 | task              |                    |
+        |                 |<------------------|                    |
+        | 201 + task JSON |                   |                    |
+        |<----------------|                   |                    |
+        |                 |                   |                    |
+        | GET /tasks      |                   |                    |
+        |---------------->|                   |                    |
+        |                 | ListTasks(filter) |                    |
+        |                 |------------------>|                    |
+        |                 |                   | FindAll(filter)    |
+        |                 |                   |------------------->|
+        |                 |                   | matching tasks     |
+        |                 |                   |<-------------------|
+        |                 | ordered tasks     |                    |
+        |                 |<------------------|                    |
+        | 200 + list JSON |                   |                    |
+        |<----------------|                   |                    |
+
+  sequence invalid-create
+    +--------+       +---------+       +-------------+
+    | Client |       | HTTP API|       |Task Service |
+    +---+----+       +----+----+       +------+------+
+        |                 |                   |
+        | POST invalid    |                   |
+        |---------------->|                   |
+        |                 | CreateTask(input)|
+        |                 |------------------>|
+        |                 | InvalidTitle      |
+        |                 |<------------------|
+        | 400 + error JSON|                   |
+        |<----------------|                   |
+        |                 |                   |
+
+  sequence complete-task
+    +--------+       +---------+       +-------------+       +------------+
+    | Client |       | HTTP API|       |Task Service |       | Repository |
+    +---+----+       +----+----+       +------+------+       +-----+------+
+        |                 |                   |                    |
+        | PATCH /tasks/17 |                   |                    |
+        |---------------->|                   |                    |
+        |                 | CompleteTask(17)  |                    |
+        |                 |------------------>|                    |
+        |                 |                   | FindByID(17)       |
+        |                 |                   |------------------->|
+        |                 |                   | task               |
+        |                 |                   |<-------------------|
+        |                 |                   | Save(completed)    |
+        |                 |                   |------------------->|
+        |                 |                   | saved task         |
+        |                 |                   |<-------------------|
+        |                 | completed task    |                    |
+        |                 |<------------------|                    |
+        | 200 + task JSON |                   |                    |
+        |<----------------|                   |                    |
+
+  example create-trimmed-title
+    POST /tasks {"title":"  Write tests  ","priority":"high"}
+    => 201 Created {"id":1,"title":"Write tests","priority":"high","completed":false}

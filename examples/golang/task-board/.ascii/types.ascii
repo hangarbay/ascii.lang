@@ -1,0 +1,20 @@
+module task_board.types
+
+type TaskID = Integer
+
+type Task = { id: TaskID, title: Text, priority: Priority, completed: Boolean }
+
+type TaskFilter = { priority: ?Priority, completed: ?Boolean }
+
+type ErrorBody = { error: Text }
+
+enum Priority
+  Low
+  Normal
+  High
+
+enum TaskError
+  InvalidTitle
+  InvalidPriority
+  TaskNotFound
+  IDExhausted

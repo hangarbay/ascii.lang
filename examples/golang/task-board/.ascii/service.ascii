@@ -1,0 +1,83 @@
+module task_board.service
+
+use task_board.types
+use task_board.store
+
+feature TaskService
+  input: None
+  output: None
+
+  architecture service-rules
+    +-------------------+       +-------------------+       +-------------------+
+    |    HTTP API       |------>|   Task Service    |------>|  Task Repository  |
+    | request decoding  |       | validation, rules |       | state and ordering|
+    +-------------------+       +-------------------+       +-------------------+
+
+  MUST trim surrounding Unicode whitespace from titles before storage.
+  MUST reject a title that is empty after trimming with InvalidTitle.
+  MUST validate the title before validating priority; if both are invalid, raise InvalidTitle.
+  MUST accept priority values case-insensitively and normalize them to lowercase; otherwise raise InvalidPriority.
+  MUST assign completed = false to newly created tasks.
+  MUST list tasks in repository insertion order after applying optional filters.
+  MUST preserve repository state when any service operation fails.
+  MUST return TaskNotFound for completion or deletion of an unknown ID.
+
+  operation CreateTask(title: Text, priority: Text) -> Task
+    MUST validate and normalize all fields before inserting a task.
+    algorithm
+      normalized_title := trim Unicode whitespace from title
+      if normalized_title is empty:
+        raise InvalidTitle
+      parsed_priority := parse priority
+      if priority is not Low, Normal, or High:
+        raise InvalidPriority
+      task := Task(0, normalized_title, parsed_priority, false)
+      return TaskRepository.Insert(task)
+
+  operation ListTasks(filter: TaskFilter) -> List<Task>
+    algorithm
+      return TaskRepository.FindAll(filter)
+
+  operation CompleteTask(id: TaskID) -> Task
+    algorithm
+      task := TaskRepository.FindByID(id)
+      if task is absent:
+        raise TaskNotFound
+      task.completed := true
+      saved := TaskRepository.Save(task)
+      if saved is absent:
+        raise TaskNotFound
+      return saved
+
+  operation DeleteTask(id: TaskID) -> None
+    algorithm
+      deleted := TaskRepository.Delete(id)
+      if deleted is false:
+        raise TaskNotFound
+      return None
+
+  sequence create-validation-order
+    +--------+       +-------------+       +------------+
+    | Client |       | TaskService |       | Repository |
+    +---+----+       +------+------+       +-----+------+
+        |                   |                    |
+        | CreateTask(        |                    |
+        | "  Write tests  ",|                    |
+        | "urgent")         |                    |
+        |------------------>|                    |
+        |                   | validate title     |
+        |                   | validate priority  |
+        |                   |                    |
+        |                   | No insert          |
+        |                   |------------------->|
+        | InvalidPriority   |                    |
+        |<------------------|                    |
+        |                   |                    |
+
+  flow complete-task
+    start -> lookup
+    lookup -> not-found : task does not exist
+    lookup -> mark-complete : task exists
+    mark-complete -> save : set completed to true
+    save -> end : return saved task
+    not-found -> end : raise TaskNotFound without mutation

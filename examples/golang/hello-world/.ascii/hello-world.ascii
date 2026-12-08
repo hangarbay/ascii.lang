@@ -1,0 +1,31 @@
+module hello_world
+
+feature HelloWorld
+  input: None
+  output: Text
+
+  architecture hello-world
+    +--------+       +-------------------+
+    | Caller |------>| HelloWorld        |
+    +--------+       | returns greeting  |
+                     +-------------------+
+
+  sequence greeting
+    +--------+       +-------------+
+    | Caller |       | HelloWorld  |
+    +---+----+       +------+------+
+        |                   |
+        | HelloWorld()      |
+        |------------------>|
+        | "Hello, world!"   |
+        |<------------------|
+        |                   |
+
+  MUST return exactly the text "Hello, world!" with no leading or trailing whitespace.
+  MUST NOT read input, access the network, or modify persistent state.
+
+  algorithm
+    return "Hello, world!"
+
+  example standard-greeting
+    None => "Hello, world!"
