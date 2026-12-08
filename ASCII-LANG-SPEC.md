@@ -25,11 +25,11 @@ Keywords `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, and `MAY` are normative. `S
 
 ## 2. Files and project organization
 
-An ASCII-lang project keeps its authoritative specifications under `.ascii/`. UTF-8 text and LF line endings are used. File names end in `.ascii`; names should be stable and use lowercase words separated by hyphens. Directories organize related capabilities, not target-language output.
+An ASCII-lang project SHOULD keep its authoritative specifications under the visible `ascii/` directory. This makes intent discoverable and reviewable as a first-class source rather than hidden tool metadata. The project MAY configure another source directory when required by existing conventions; the language itself does not require a particular filesystem location. UTF-8 text and LF line endings are used. File names end in `.ascii`; names should be stable and use lowercase words separated by hyphens. Directories organize related capabilities, not target-language output.
 
 ```text
 project/
-  .ascii/
+  ascii/
     project.ascii
     domain/
       order.ascii
@@ -44,7 +44,7 @@ project/
   src-rust/
 ```
 
-Each file contains one module. A module may declare one or more related `feature` declarations. For a single-feature project, one file MAY contain the complete specification. For a multi-component project, specifications SHOULD be split into modules by stable responsibility or domain boundary (for example, shared types, persistence, service rules, and API contracts), with a project-level module describing system architecture and cross-component behavior. Avoid one-file-per-function fragmentation and avoid an oversized project file that duplicates component contracts. Shared concepts belong in a types/domain module; component modules import them with `use`, and the project overview imports the modules it composes. A project overview SHOULD describe component responsibilities and interactions; detailed contracts belong with each component. Definitions and behavior in `.ascii/` are authoritative; generated implementations, tests, and language-specific build files are not replacements for the specs. Target code can live in conventional language-specific directories. Keep target-specific choices out of shared specifications unless they are explicitly conditional requirements.
+Each file contains one module. A module may declare one or more related `feature` declarations. For a single-feature project, one file MAY contain the complete specification. For a multi-component project, specifications SHOULD be split into modules by stable responsibility or domain boundary (for example, shared types, persistence, service rules, and API contracts), with a project-level module describing system architecture and cross-component behavior. Avoid one-file-per-function fragmentation and avoid an oversized project file that duplicates component contracts. Shared concepts belong in a types/domain module; component modules import them with `use`, and the project overview imports the modules it composes. A project overview SHOULD describe component responsibilities and interactions; detailed contracts belong with each component. Definitions and behavior in `ascii/` are authoritative; generated implementations, tests, and language-specific build files are not replacements for the specs. Target code can live in conventional language-specific directories. Keep target-specific choices out of shared specifications unless they are explicitly conditional requirements.
 
 ## 3. Lexical conventions
 
@@ -106,7 +106,7 @@ The grammar's `text_block`, `requirement_body`, `pseudocode`, `ascii_art`, `sequ
 
 ## 4. Modules and names
 
-`module` gives a document's qualified identity. A module name SHOULD correspond to its path below `.ascii/`, with `/` represented as `.`. For example, `.ascii/domain/order.ascii` SHOULD declare `module domain.order`.
+`module` gives a document's qualified identity. A module name SHOULD correspond to its path below `ascii/`, with `/` represented as `.`. For example, `ascii/domain/order.ascii` SHOULD declare `module domain.order`.
 
 `use` makes declarations from another module available by qualified name or optional alias. A referenced module MUST exist in the project. A project overview MAY import multiple component modules to define their composition; this does not make the imported modules implementation dependencies beyond the explicitly stated interactions. A module MUST NOT depend on itself, directly or through a dependency cycle. Names are unique within a module. Duplicate declarations are errors unless a declaration explicitly says it extends another declaration; version 0.1 defines no implicit extension behavior.
 
@@ -350,7 +350,7 @@ framework: standard library
 project-path: src/go
 ```
 
-A target profile selects implementation constraints only; it MUST NOT alter feature behavior. Different target profiles MAY point to different generated directories. The same `.ascii/` feature can therefore guide Go, Rust, or another implementation.
+A target profile selects implementation constraints only; it MUST NOT alter feature behavior. Different target profiles MAY point to different generated directories. The same `ascii/` feature can therefore guide Go, Rust, or another implementation.
 
 Before implementation, the coding agent MUST:
 
