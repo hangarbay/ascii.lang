@@ -1,6 +1,6 @@
 # Go examples from ASCII-lang
 
-Each directory is a standalone Go project. Its `.ascii/` directory contains the authoritative requirements and high-level ASCII architecture diagram; relevant interaction-heavy examples include visual sequence diagrams with participant lifelines and horizontal message arrows. Go code is a separate implementation to review against those specs.
+Each directory is a standalone Go project. Its `.ascii/` directory contains the authoritative requirements and high-level ASCII architecture and relationship diagrams for `is-a`, `has-a`, and composition; relevant interaction-heavy examples include visual sequence diagrams with participant lifelines and horizontal message arrows. Go code is a separate implementation to review against those specs.
 
 - `hello-world/`: smallest function and command-line program.
 - `todo-list/`: stateful operations, lifecycle sequence, method trace, error flows, decisions, and state invariants.

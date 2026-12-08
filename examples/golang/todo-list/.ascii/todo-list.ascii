@@ -28,6 +28,11 @@ feature TodoList
                               | next task ID      |
                               +-------------------+
 
+  relationships todo-domain
+    +----------+  composition 0..*  +------+
+    | TodoList |===================>| Task |
+    +----------+ owns task lifecycle +------+
+
   MUST preserve insertion order when listing tasks.
   MUST assign each newly created task an ID greater than every ID previously assigned by this list.
   MUST begin assigning IDs at 1 for an empty list.

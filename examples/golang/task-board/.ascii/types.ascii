@@ -8,6 +8,19 @@ type TaskFilter = { priority: ?Priority, completed: ?Boolean }
 
 type ErrorBody = { error: Text }
 
+relationships task-domain
+  +------------+  has-a 1  +----------+
+  |    Task    |---------->| Priority |
+  +------------+           +----------+
+
+  +------------+  has-a 0..1  +----------+
+  | TaskFilter |------------->| Priority |
+  +------------+               +----------+
+
+  +------------+  has-a 0..1  +---------+
+  | TaskFilter |------------->| Boolean |
+  +------------+               +---------+
+
 enum Priority
   Low
   Normal

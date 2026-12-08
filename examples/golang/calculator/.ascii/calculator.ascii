@@ -20,6 +20,8 @@ feature Calculator
                      | DivisionByZero error  |
                      +-----------------------+
 
+  relationships none: operations consume and return scalar integers; no domain entity relationships exist
+
   MUST perform addition, subtraction, multiplication, and integer division on signed integers.
   MUST use mathematical integer results; integer division truncates toward zero.
   MUST raise DivisionByZero for division when the divisor is zero.

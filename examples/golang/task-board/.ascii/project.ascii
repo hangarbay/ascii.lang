@@ -21,6 +21,23 @@ feature TaskBoardApplication
                                                         | in-memory state   |
                                                         +-------------------+
 
+  relationships component-ownership
+    +---------------------+  composition 1  +--------------------+
+    | TaskBoardApplication|================>| HTTP API Handler    |
+    +---------------------+ owns lifecycle   +---------+----------+
+                                                       |
+                                                       | has-a 1
+                                                       v
+                                             +--------------------+
+                                             |   Task Service     |
+                                             +---------+----------+
+                                                       |
+                                                       | has-a 1
+                                                       v
+                                             +--------------------+
+                                             |  Task Repository  |
+                                             +--------------------+
+
   MUST expose the API routes declared in task_board.api.
   MUST apply service rules declared in task_board.service for every request path.
   MUST use only in-memory storage; restarting the process discards all tasks.

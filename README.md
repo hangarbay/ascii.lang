@@ -2,7 +2,7 @@
 
 ASCII-lang is a target-independent language for describing software behavior to people and coding LLMs. Write the authoritative project definition in `.ascii/`; use that same definition to guide reviewed implementations in Go, Rust, or other target languages. ASCII-lang describes intent, not executable behavior or a guarantee of correctness.
 
-The language specification, including syntax, types, requirements, examples, high-level ASCII architecture diagrams, visual lifeline sequence diagrams with optional `alt` and `loop` frames, method traces, control-flow diagrams, decision trees, logic expressions, project organization, and translation rules, is in [ASCII-LANG-SPEC.md](ASCII-LANG-SPEC.md).
+The language specification, including syntax, types, requirements, examples, high-level ASCII architecture diagrams, relationship diagrams for `is-a`, `has-a`, and composition, visual lifeline sequence diagrams with optional `alt` and `loop` frames, method traces, control-flow diagrams, decision trees, logic expressions, project organization, and translation rules, is in [ASCII-LANG-SPEC.md](ASCII-LANG-SPEC.md).
 
 ## Example
 
@@ -23,12 +23,18 @@ feature GroupOrders
       append order to groups[order.customer_id]
     return groups
 
-  sequence grouping
-    actor Caller
-    participant GroupOrders
+  relationships none: each Order is grouped by its customer ID; no inheritance or ownership is introduced
 
-    Caller -> GroupOrders: group(orders)
-    GroupOrders --> Caller: grouped-orders
+  sequence grouping
+    +--------+       +-------------+
+    | Caller |       | GroupOrders |
+    +---+----+       +------+------+
+        |                   |
+        | group(orders)     |
+        |------------------>|
+        | grouped-orders    |
+        |<------------------|
+        |                   |
 
   decision customer-group
     if customer_id already in groups -> append order to existing group

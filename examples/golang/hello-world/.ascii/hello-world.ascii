@@ -10,6 +10,8 @@ feature HelloWorld
     +--------+       | returns greeting  |
                      +-------------------+
 
+  relationships none: no domain relationships
+
   sequence greeting
     +--------+       +-------------+
     | Caller |       | HelloWorld  |

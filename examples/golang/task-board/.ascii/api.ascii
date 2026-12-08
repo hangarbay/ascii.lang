@@ -19,6 +19,11 @@ feature TaskHTTPAPI
                                 | status + body     |
                                 +-------------------+
 
+  relationships api-boundary
+    +-------------+  has-a 1  +-------------+
+    | TaskHTTPAPI |---------->| TaskService |
+    +-------------+           +-------------+
+
   MUST expose only the routes defined by this module.
   MUST decode request bodies as JSON and reject malformed JSON with 400 and ErrorBody.
   MUST return JSON for every response with a body; DELETE success returns 204 with no body.

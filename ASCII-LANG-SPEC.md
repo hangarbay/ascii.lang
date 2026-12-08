@@ -57,7 +57,7 @@ The grammar below uses EBNF. `NL` is a line ending; `INDENT` and `DEDENT` are in
 ```ebnf
 document       = { module_item } ;
 module_item     = module_decl | use_decl | type_decl | enum_decl | const_decl
-                | feature_decl | text_block ;
+                | relationship_decl | feature_decl | text_block ;
 module_decl     = "module" identifier NL ;
 use_decl        = "use" qualified_name [ "as" identifier ] NL ;
 type_decl       = "type" identifier "=" type_expr NL ;
@@ -66,7 +66,8 @@ enum_case       = identifier [ "=" literal ] ;
 const_decl      = "const" identifier ":" type_expr "=" expression NL ;
 feature_decl    = "feature" identifier NL INDENT { feature_item } DEDENT ;
 feature_item    = signature | requirement_decl | state_decl | operation_decl
-                | invariant_decl | algorithm_decl | architecture_decl | sequence_decl
+                | invariant_decl | relationship_decl | algorithm_decl
+                | architecture_decl | sequence_decl
                 | trace_decl | flow_decl | decision_decl | logic_decl | example_decl | text_block ;
 signature       = "input" ":" type_expr NL
                 | "output" ":" type_expr NL
@@ -77,10 +78,12 @@ requirement_level = "MUST" | "MUST NOT" | "SHOULD" | "SHOULD NOT" | "MAY" ;
 state_decl      = "state" identifier ":" type_expr NL ;
 operation_decl  = "operation" identifier "(" [ parameter_list ] ")" "->" type_expr NL
                   INDENT { operation_item } DEDENT ;
-operation_item  = requirement_decl | invariant_decl | algorithm_decl | architecture_decl
-                | sequence_decl | trace_decl | flow_decl | decision_decl
+operation_item  = requirement_decl | invariant_decl | relationship_decl
+                | algorithm_decl | architecture_decl | sequence_decl
+                | trace_decl | flow_decl | decision_decl
                 | logic_decl | example_decl | text_block ;
 invariant_decl  = "invariant" [ identifier ] ":" text_block ;
+relationship_decl = "relationships" [ identifier ] NL INDENT relationship_diagram DEDENT ;
 algorithm_decl   = "algorithm" [ identifier ] NL INDENT pseudocode DEDENT ;
 architecture_decl = "architecture" [ identifier ] NL INDENT ascii_art DEDENT ;
 sequence_decl     = "sequence" [ identifier ] NL INDENT sequence_diagram DEDENT ;
@@ -153,7 +156,7 @@ ASCII-lang includes first-class, readable views of system structure, interaction
 
 ### 8.1 High-level architecture diagrams
 
-Each feature MUST contain one `architecture` block near the beginning of the feature. It gives a compact overview of its boundary, major components or actors, responsibilities, and important connections. Use box-drawing characters made from ASCII `+`, `-`, `|`, arrows such as `-->` and `<-->`, and brief labels. The diagram is intentionally free-form monospace art; it does not declare implementation classes, files, or deployment topology unless the text explicitly says so. Components shown MUST correspond to declared actors, state, operations, or external dependencies, or be identified as conceptual roles. Connections SHOULD be labeled with the purpose or data they carry. Keep the overview high-level; detail belongs in sequence, flow, and algorithm blocks.
+Each feature MUST contain one `architecture` block near the beginning of the feature. It gives a compact overview of its boundary, major components or actors, responsibilities, and important connections. When the feature models domain entities or nested components, it MUST also contain a `relationships` block that makes inheritance and ownership explicit. A module with shared type declarations but no feature SHOULD place a `relationships` block at module scope to show those type relationships. Use box-drawing characters made from ASCII `+`, `-`, `|`, arrows such as `-->` and `<-->`, and brief labels. The diagram is intentionally free-form monospace art; it does not declare implementation classes, files, or deployment topology unless the text explicitly says so. Components shown MUST correspond to declared actors, state, operations, or external dependencies, or be identified as conceptual roles. Connections SHOULD be labeled with the purpose or data they carry. Keep the overview high-level; detail belongs in sequence, flow, and algorithm blocks.
 
 ```text
 architecture todo-list
@@ -173,7 +176,31 @@ architecture todo-list
 
 An architecture diagram MUST NOT imply undocumented requirements. It SHOULD distinguish owned state from external actors and show important external dependencies. For small pure features, a one-box diagram or a clearly labeled caller-to-feature boundary is sufficient; do not add artificial components merely to fill the diagram.
 
-### 8.2 Sequence diagrams
+### 8.2 Relationship diagrams
+
+A `relationships` block is a visual ASCII diagram of domain or component relationships. Use a labeled tree of boxes and connectors. Relationship labels are explicit: `is-a` means subtype or specialization, `has-a` means a reference/association that may exist independently, and `composition` means owned parts whose lifecycle is bounded by the owner. Do not infer inheritance or ownership merely from box nesting. Each edge MUST name its relationship kind; composition SHOULD state multiplicity and lifecycle when relevant. Relationship endpoints MUST be declared types, components, or clearly identified conceptual roles. Relationship diagrams describe structure, not runtime call order; use `sequence` for interactions.
+
+```text
+relationships order-domain
+  +----------+  is-a     +----------+
+  |UrgentTask|---------->|   Task   |
+  +----------+           +----+-----+
+                              | composition 1..*
+                              v
+                       +--------------+
+                       |  TaskComment |
+                       +--------------+
+
+  +----------+  has-a 0..1  +----------+
+  |   Task   |-------------->|  Assignee|
+  +----------+               +----------+
+```
+
+Read an arrow as pointing from the specialized or owning type to the more general or contained/referenced type: `UrgentTask is-a Task`, `Task composition 1..* TaskComment`, and `Task has-a 0..1 Assignee`. A composition edge MUST mean the part is owned by one whole at a time; deleting or ending the whole's lifecycle also ends the part's lifecycle unless an explicit exception is stated. A `has-a` edge alone does not imply ownership, cascade deletion, or shared mutability. A type may have multiple `is-a` parents only when the spec explicitly permits that model and the target profile can represent it; otherwise report incompatibility. Do not use `is-a` for mere field inclusion or code reuse.
+
+For a pure function or feature without meaningful entity/component relationships, write `relationships none: no domain relationships` rather than inventing boxes or edges.
+
+### 8.3 Sequence diagrams
 
 A `sequence` block shows participants as columns and time as top-to-bottom lifelines. It MUST use a visual ASCII diagram, not a list of arrow statements. Declare participant names in a header row, draw a vertical `|` lifeline under each name, and align each message arrow horizontally between the sender and receiver. Messages are ordered from top to bottom. Use `------>` for a call/message, `<------` for a response/return, `---->>` for an asynchronous send, and `<<----` for asynchronous completion. Put a concise operation and relevant data above or below each arrow. Vertical spacing separates events; it does not denote elapsed time. Participants are named roles, not necessarily classes, processes, or network services. An external initiator MAY be identified with `(actor)` after its name. Each participant name MUST be unique and each message endpoint MUST name a declared participant. Sequence blocks are optional; use them where ordering, collaboration, or response/error paths matter. A feature SHOULD show one representative success sequence and, when meaningful, one failure sequence, but need not enumerate every operation if that would repeat the same interaction pattern.
 
@@ -221,7 +248,7 @@ sequence create-task-validation
 
 A sequence describes message order, not timing, concurrency guarantees, or transport behavior unless those are explicitly stated. Every request with a response SHOULD show its response arrow. All diagram characters, spaces, and alignment MUST be preserved exactly under the `ascii_art` indentation rule.
 
-### 8.3 Method traces
+### 8.4 Method traces
 
 A `trace name` block is a concrete execution walkthrough. It records initial state or input, each named operation or significant step in order, relevant state changes, and final output or error. Use `call <qualified-name>(...)`, `state <name> = <value>`, `return <value>`, and `raise <ErrorName>` as step prefixes; explanatory text MAY follow a step. Traces SHOULD use named values rather than unexplained abbreviations. A trace is an example and MUST be labeled `(illustrative)` in its header if it is not a required case. A trace cannot override a general requirement. The grammar form is `trace identifier ["(illustrative)"]`; the marker distinguishes explanatory walkthroughs from required concrete traces.
 
@@ -238,7 +265,7 @@ trace retry-after-timeout
 
 The trace notation is descriptive, not an executable script. Every state change shown MUST be compatible with declared state and side-effect rules. If a trace introduces behavior not stated elsewhere, it is a normative concrete case unless marked illustrative.
 
-### 8.4 Control-flow diagrams
+### 8.5 Control-flow diagrams
 
 A `flow` block defines named nodes and directed transitions. `start` identifies the entry node. `end` identifies a terminal node; `return` and `raise` may be used to state terminal outcomes. Each transition MUST have a unique source and destination pair, and conditional transitions MUST state their guard. Every reachable non-terminal node MUST have at least one outgoing transition. Every reachable path MUST terminate, return, raise, or explicitly identify a waiting/looping state. Cycles MUST state a progress or exit condition.
 
@@ -256,7 +283,7 @@ flow authorize-request
 
 A flow describes control and outcomes, not concurrency or scheduling. Data required by a guard MUST be available at its source node or declared as input. Labels and guards SHOULD be mutually understandable; overlapping guards MUST have a specified priority or be stated to be nondeterministic.
 
-### 8.5 Decision trees
+### 8.6 Decision trees
 
 A `decision` block describes ordered or explicitly unordered condition evaluation. Use `if <condition> -> <outcome>` and `else -> <outcome>` branches. Unless declared `unordered`, branches are evaluated top-to-bottom and the first true condition wins. A decision MUST cover all cases with `else` or explicitly state that unmatched input yields no result. Conditions MUST be boolean and have defined inputs; they MUST NOT have side effects unless explicitly required.
 
@@ -270,7 +297,7 @@ decision shipping-rate
 
 `else if` MAY abbreviate a subsequent `if` branch. A decision's outcomes MUST agree with declared errors and operation results. Use a `flow` when the process has named intermediate steps or converging paths; use a decision tree for focused conditional logic.
 
-### 8.6 Logic expressions
+### 8.7 Logic expressions
 
 A `logic` block states invariants or logical relationships using `AND`, `OR`, `NOT`, `IMPLIES`, `IFF`, `FOR ALL`, and `THERE EXISTS`. Parentheses define grouping. `true` and `false` are boolean constants. Expressions MUST have a stated scope, either in the block label or its first line, and MUST refer only to declared values, states, and predicates. Natural-language predicates MAY be used when their meaning is defined by a requirement or local explanation. Logic is declarative: it asserts a property and does not prescribe evaluation order or implementation technique.
 
@@ -284,7 +311,7 @@ logic order-invariants
 
 Use `logic` for properties that should always hold, not for an ordered procedure. A target implementation MUST preserve the truth of these assertions at their stated scope. If an assertion cannot be evaluated or preserved for a target, report the limitation rather than weakening it.
 
-### 8.7 Cross-view consistency
+### 8.8 Cross-view consistency
 
 Requirements define the obligation. Algorithms and diagrams provide complementary explanations of how cases proceed. All views within a feature MUST be mutually consistent. If a diagram is marked `(illustrative)`, it cannot add obligations. If views conflict, report the conflict; the precedence rules in Section 1 apply. Each nontrivial branch in a decision or flow SHOULD correspond to a requirement, example, or explicitly named unresolved question so that it can be tested and reviewed.
 

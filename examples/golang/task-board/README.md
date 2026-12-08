@@ -5,7 +5,7 @@ A semi-complex ASCII-lang example: an in-memory task API with HTTP/JSON handlers
 The authoritative project definition is split by responsibility under `.ascii/`:
 
 - `project.ascii`: system overview, cross-component obligations, and end-to-end sequences.
-- `types.ascii`: shared records, filters, and errors.
+- `types.ascii`: shared records, filters, errors, and relationship diagram.
 - `store.ascii`: repository state, ID allocation, ordering, and lookup behavior.
 - `service.ascii`: title/priority validation and domain operations.
 - `api.ascii`: HTTP routes, JSON contracts, status codes, and error mapping.

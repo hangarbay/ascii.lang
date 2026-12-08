@@ -13,6 +13,11 @@ feature TaskService
     | request decoding  |       | validation, rules |       | state and ordering|
     +-------------------+       +-------------------+       +-------------------+
 
+  relationships task-service
+    +-------------+  has-a 1  +----------------+
+    | TaskService |---------->| TaskRepository |
+    +-------------+           +----------------+
+
   MUST trim surrounding Unicode whitespace from titles before storage.
   MUST reject a title that is empty after trimming with InvalidTitle.
   MUST validate the title before validating priority; if both are invalid, raise InvalidTitle.
