@@ -60,6 +60,8 @@ feature ASCIICommand
   the binary so served text matches the running version.
   MUST print the version for --version and usage guidance for help.
   SHOULD report findings with a stable code, file, and line where available.
+  SHOULD publish release archives named ascii-<tag>-<os>-<arch>.tar.gz next to a
+  checksums.txt so the installer can verify what it downloads.
   MUST print human-readable findings by default and a stable JSON document when
   validate is given --json.
 
@@ -77,6 +79,10 @@ feature ASCIICommand
   example clean-run
     ascii validate in a project whose ascii/ specs are valid
     => exit 0, no findings
+
+  example release-install
+    install.sh -v v0.1.0 on darwin/arm64
+    => ascii-v0.1.0-darwin-arm64.tar.gz downloaded, checksum matched, binary installed
 
   example unknown-subcommand
     ascii deploy

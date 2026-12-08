@@ -6,7 +6,14 @@ The language specification, including syntax, types, requirements, examples, hig
 
 ## Command-line tool
 
-The `ascii` binary validates specifications and serves the language rules, so agents and CI read the same versioned source of truth. Build it with `go build ./cmd/ascii` or `make release`.
+The `ascii` binary validates specifications and serves the language rules, so agents and CI read the same versioned source of truth.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hangarbay/ascii.lang/main/install.sh | sh
+ascii skill install
+```
+
+The installer downloads the release archive for your platform, verifies its checksum, and installs to `/usr/local/bin`. Use `-b <dir>` for another location and `-v <tag>` for a specific release. To build from source instead, run `go build ./cmd/ascii` or `make release`.
 
 ```sh
 ascii validate              # validate ascii/ recursively
