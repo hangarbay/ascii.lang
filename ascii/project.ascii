@@ -91,6 +91,7 @@ feature ASCIICommand
     => exit 0, no findings
 
   example homebrew-install
+    brew tap hangarbay/homebrew.repo https://github.com/hangarbay/homebrew.repo.git
     brew install hangarbay/homebrew.repo/ascii
     => ascii installed through Homebrew
 

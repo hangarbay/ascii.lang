@@ -15,8 +15,8 @@ The `ascii` binary validates specifications and serves the language rules, so ag
 On macOS, install with Homebrew:
 
 ```sh
-brew tap hangarbay/homebrew.repo
-brew install ascii
+brew tap hangarbay/homebrew.repo https://github.com/hangarbay/homebrew.repo.git
+brew install hangarbay/homebrew.repo/ascii
 ascii skill install
 ```
 
