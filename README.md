@@ -1,5 +1,9 @@
 # ascii.lang
 
+[![Build](https://github.com/hangarbay/ascii.lang/actions/workflows/ci.yml/badge.svg)](https://github.com/hangarbay/ascii.lang/actions/workflows/ci.yml)
+[![Release](https://github.com/hangarbay/ascii.lang/actions/workflows/release.yml/badge.svg)](https://github.com/hangarbay/ascii.lang/actions/workflows/release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/hangarbay/ascii.lang)](https://github.com/hangarbay/ascii.lang/releases/latest)
+
 ASCII-lang is a target-independent language for describing software behavior to people and coding LLMs. Write the authoritative project definition in `ascii/`; use that same definition to guide reviewed implementations in Go, Rust, or other target languages. ASCII-lang describes intent, not executable behavior or a guarantee of correctness.
 
 The language specification, including syntax, types, requirements, examples, high-level ASCII architecture diagrams, relationship diagrams for `is-a`, `has-a`, and composition, visual lifeline sequence diagrams with optional `alt` and `loop` frames, method traces, control-flow diagrams, decision trees, logic expressions, project organization, and translation rules, is in [specs/ASCII.md](specs/ASCII.md).
