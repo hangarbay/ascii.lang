@@ -39,7 +39,7 @@ brews:
   - name: ascii
     repository:
       owner: hangarbay
-      name: homebrew-tap
+      name: homebrew.repo
       token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
     directory: Formula
     homepage: https://github.com/hangarbay/ascii.lang

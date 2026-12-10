@@ -64,7 +64,7 @@ feature ASCIICommand
   named ascii-<tag>-<os>-<arch>.tar.gz for darwin/linux on amd64/arm64 plus a
   checksums.txt whose sha256 sums cover every attached archive.
   MUST publish every generated RPM in the HangarBay Yum/DNF repository at
-  https://hangarbay.github.io/rpm-repo/ and regenerate repodata for installation
+  https://hangarbay.github.io/rpm.repo/ and regenerate repodata for installation
   with yum install or dnf install.
   MUST run tests, vet, spec validation, and a build on every push to main and
   pull request targeting main, without publishing a release.
@@ -91,11 +91,11 @@ feature ASCIICommand
     => exit 0, no findings
 
   example homebrew-install
-    brew install hangarbay/tap/ascii
+    brew install hangarbay/homebrew.repo/ascii
     => ascii installed through Homebrew
 
   example rpm-install
-    configure https://hangarbay.github.io/rpm-repo/ as a yum repository
+    configure https://hangarbay.github.io/rpm.repo/ as a yum repository
     sudo yum install ascii
     => ascii installed from the HangarBay RPM repository
 

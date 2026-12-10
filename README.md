@@ -15,7 +15,7 @@ The `ascii` binary validates specifications and serves the language rules, so ag
 On macOS, install with Homebrew:
 
 ```sh
-brew tap hangarbay/tap
+brew tap hangarbay/homebrew.repo
 brew install ascii
 ascii skill install
 ```
@@ -26,14 +26,14 @@ On RPM-based Linux, configure the HangarBay repository and install with Yum or D
 sudo tee /etc/yum.repos.d/hangarbay.repo >/dev/null <<'EOF'
 [hangarbay]
 name=HangarBay RPM Repository
-baseurl=https://hangarbay.github.io/rpm-repo/
+baseurl=https://hangarbay.github.io/rpm.repo/
 enabled=1
 gpgcheck=0
 EOF
 sudo yum install ascii
 ```
 
-Use `sudo dnf install ascii` on distributions that use DNF, then run `ascii skill install`. Successful tagged releases trigger an immediate repository rebuild; a daily refresh also reconciles published releases. The release workflow requires an `RPM_REPO_GITHUB_TOKEN` Actions secret with workflow dispatch permission for `hangarbay/rpm-repo`.
+Use `sudo dnf install ascii` on distributions that use DNF, then run `ascii skill install`. Successful tagged releases trigger an immediate repository rebuild; a daily refresh also reconciles published releases. The release workflow requires an `RPM_REPO_GITHUB_TOKEN` Actions secret with workflow dispatch permission for `hangarbay/rpm.repo`.
 
 To build from source instead, run `go build ./cmd/ascii` or `make release`.
 
