@@ -20,7 +20,20 @@ brew install ascii
 ascii skill install
 ```
 
-On RPM-based Linux, download the matching `ascii-*.rpm` from the [latest release](https://github.com/hangarbay/ascii.lang/releases/latest) and install it with `sudo dnf install ./ascii-*.rpm` or `sudo rpm -i ./ascii-*.rpm`. Then run `ascii skill install`.
+On RPM-based Linux, configure the HangarBay repository and install with Yum or DNF:
+
+```sh
+sudo tee /etc/yum.repos.d/hangarbay.repo >/dev/null <<'EOF'
+[hangarbay]
+name=HangarBay RPM Repository
+baseurl=https://hangarbay.github.io/rpm-repo/
+enabled=1
+gpgcheck=0
+EOF
+sudo yum install ascii
+```
+
+Use `sudo dnf install ascii` on distributions that use DNF, then run `ascii skill install`. Successful tagged releases trigger an immediate repository rebuild; a daily refresh also reconciles published releases. The release workflow requires an `RPM_REPO_GITHUB_TOKEN` Actions secret with workflow dispatch permission for `hangarbay/rpm-repo`.
 
 To build from source instead, run `go build ./cmd/ascii` or `make release`.
 

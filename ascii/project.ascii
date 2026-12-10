@@ -62,13 +62,16 @@ feature ASCIICommand
   SHOULD report findings with a stable code, file, and line where available.
   MUST publish a GitHub release for every pushed version tag v<x.y.z>: assets
   named ascii-<tag>-<os>-<arch>.tar.gz for darwin/linux on amd64/arm64 plus a
-  checksums.txt whose sha256 sums cover every attached archive, so the installer
-  can verify what it downloads.
+  checksums.txt whose sha256 sums cover every attached archive.
+  MUST publish every generated RPM in the HangarBay Yum/DNF repository at
+  https://hangarbay.github.io/rpm-repo/ and regenerate repodata for installation
+  with yum install or dnf install.
   MUST run tests, vet, spec validation, and a build on every push to main and
   pull request targeting main, without publishing a release.
   MUST produce a release automatically on the tag: run the project tests, build
-  the archives with CGO disabled, and attach exactly those archives and the
-  checksums.txt; a failed build publishes no partial release.
+  the archives and RPM package with CGO disabled, attach the archives, RPM, and
+  checksums.txt, then publish the RPM to the HangarBay repository and regenerate
+  its metadata; a failed build publishes no partial release or repository update.
   MUST print human-readable findings by default and a stable JSON document when
   validate is given --json.
 
@@ -92,8 +95,9 @@ feature ASCIICommand
     => ascii installed through Homebrew
 
   example rpm-install
-    sudo dnf install ./ascii-0.1.0-1.x86_64.rpm
-    => ascii installed through the RPM package
+    configure https://hangarbay.github.io/rpm-repo/ as a yum repository
+    sudo yum install ascii
+    => ascii installed from the HangarBay RPM repository
 
   example unknown-subcommand
     ascii deploy
