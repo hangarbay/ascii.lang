@@ -4,7 +4,7 @@ VERSION ?= 0.1.0
 DIST := dist
 TAG := v$(VERSION)
 
-.PHONY: all run build test integTest release dist install fmt vet validate clean
+.PHONY: all run build test integTest release publish dist install fmt vet validate clean
 
 all: build
 
@@ -28,6 +28,19 @@ integTest:
 	go test -tags=integration ./...
 
 release: test dist
+
+publish: test vet
+	@set -eu; \
+	[ -z "$$(git status --porcelain)" ] || { echo "working tree must be clean" >&2; exit 1; }; \
+	latest=$$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1); \
+	[ -n "$$latest" ] || { echo "no existing version tag found" >&2; exit 1; }; \
+	version=$${latest#v}; \
+	major=$${version%%.*}; rest=$${version#*.}; minor=$${rest%%.*}; patch=$${rest#*.}; \
+	case "$$major.$$minor.$$patch" in *[!0-9.]*) echo "latest tag is not semantic versioning: $$latest" >&2; exit 1 ;; esac; \
+	tag="v$$major.$$((minor + 1)).0"; \
+	git tag "$$tag"; \
+	git push origin "$$tag"; \
+	echo "Published tag $$tag"
 
 dist:
 	rm -rf $(DIST)
