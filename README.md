@@ -12,12 +12,17 @@ The language specification, including syntax, types, requirements, examples, hig
 
 The `ascii` binary validates specifications and serves the language rules, so agents and CI read the same versioned source of truth.
 
+On macOS, install with Homebrew:
+
 ```sh
-curl -fsSL https://raw.githubusercontent.com/hangarbay/ascii.lang/main/install.sh | sh
+brew tap hangarbay/tap
+brew install ascii
 ascii skill install
 ```
 
-The installer downloads the release archive for your platform, verifies its checksum, and installs to `/usr/local/bin`. Use `-b <dir>` for another location and `-v <tag>` for a specific release. To build from source instead, run `go build ./cmd/ascii` or `make release`.
+On RPM-based Linux, download the matching `ascii-*.rpm` from the [latest release](https://github.com/hangarbay/ascii.lang/releases/latest) and install it with `sudo dnf install ./ascii-*.rpm` or `sudo rpm -i ./ascii-*.rpm`. Then run `ascii skill install`.
+
+To build from source instead, run `go build ./cmd/ascii` or `make release`.
 
 ```sh
 ascii validate              # validate ascii/ recursively

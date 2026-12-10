@@ -87,9 +87,13 @@ feature ASCIICommand
     ascii validate in a project whose ascii/ specs are valid
     => exit 0, no findings
 
-  example release-install
-    install.sh -v v0.1.0 on darwin/arm64
-    => ascii-v0.1.0-darwin-arm64.tar.gz downloaded, checksum matched, binary installed
+  example homebrew-install
+    brew install hangarbay/tap/ascii
+    => ascii installed through Homebrew
+
+  example rpm-install
+    sudo dnf install ./ascii-0.1.0-1.x86_64.rpm
+    => ascii installed through the RPM package
 
   example unknown-subcommand
     ascii deploy
