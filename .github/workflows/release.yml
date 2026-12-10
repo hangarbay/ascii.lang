@@ -22,13 +22,12 @@ jobs:
         run: go vet ./...
       - name: Validate specs
         run: make validate
-      - name: Build archives
-        run: make dist VERSION="${GITHUB_REF_NAME#v}"
-      - name: Publish release
+      - name: Release
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: latest
+          args: release --clean
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            --title "${GITHUB_REF_NAME}" \
-            --generate-notes \
-            'dist/ascii-*.tar.gz' dist/checksums.txt
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}

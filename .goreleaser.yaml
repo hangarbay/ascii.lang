@@ -1,0 +1,63 @@
+version: 2
+
+project_name: ascii
+
+builds:
+  - id: ascii
+    main: ./cmd/ascii
+    binary: ascii
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X github.com/hangarbay/ascii.lang/internal/version.Version={{.Version}}
+    mod_timestamp: '{{ .CommitTimestamp }}'
+
+archives:
+  - formats: [tar.gz]
+    name_template: 'ascii-v{{ .Version }}-{{ .Os }}-{{ .Arch }}'
+    files:
+      - README.md
+      - install.sh
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+
+brews:
+  - name: ascii
+    repository:
+      owner: hangarbay
+      name: homebrew-tap
+      token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
+    directory: Formula
+    homepage: https://github.com/hangarbay/ascii.lang
+    description: Validate ASCII-lang software specifications
+    install: |
+      bin.install "ascii"
+    test: |
+      system "#{bin}/ascii", "--help"
+
+nfpms:
+  - id: ascii
+    package_name: ascii
+    vendor: HangarBay
+    homepage: https://github.com/hangarbay/ascii.lang
+    maintainer: HangarBay
+    description: Validate ASCII-lang software specifications
+    license: MIT
+    formats:
+      - rpm
+    bindir: /usr/bin
