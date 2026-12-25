@@ -9,7 +9,7 @@ import (
 	"github.com/hangarbay/ascii.lang/skills"
 )
 
-var Names = []string{"ascii-ideate", "ascii-change", "ascii-review", "ascii-bootstrap"}
+var Names = []string{"ascii-contract", "ascii-change", "ascii-review", "ascii-bootstrap"}
 
 var ErrNoTargets = errors.New("no agent skill directory detected; pass --dir or --target")
 

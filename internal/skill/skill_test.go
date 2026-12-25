@@ -66,6 +66,24 @@ func TestInstallUpsertsEverySkill(t *testing.T) {
 	}
 }
 
+func TestInstallPreservesUnbundledSkills(t *testing.T) {
+	destination := t.TempDir()
+	userSkill := filepath.Join(destination, "ascii-ideate", "SKILL.md")
+	if err := os.MkdirAll(filepath.Dir(userSkill), 0o755); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	if err := os.WriteFile(userSkill, []byte("user-installed"), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	if err := Install(destination); err != nil {
+		t.Fatalf("Install(): %v", err)
+	}
+	data, err := os.ReadFile(userSkill)
+	if err != nil || string(data) != "user-installed" {
+		t.Fatalf("install must not delete skills it does not bundle: %v %q", err, data)
+	}
+}
+
 func mkdir(t *testing.T, path string) {
 	t.Helper()
 	if err := os.MkdirAll(path, 0o755); err != nil {

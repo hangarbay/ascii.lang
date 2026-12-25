@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI reference · ascii-lang docs</title>
+<meta name="description" content="Every ascii command, flag, and exit code for validating and serving ASCII-lang contracts.">
+<link rel="icon" type="image/svg+xml" href="../../../assets/ascii.svg">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html"><img class="mark" src="../../../assets/ascii.svg" alt="ascii-lang"></a>
+    <span class="group">docs</span>
+    <nav class="topnav">
+      <a href="../../index.html" class="active">docs</a>
+      <a href="../../../index.html">home</a>
+      <a class="btn small" href="https://github.com/hangarbay/ascii.lang">GitHub</a>
+    </nav>
+    <button class="menu-btn" aria-expanded="false" aria-label="Toggle navigation">menu</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav aria-label="Docs navigation">
+      <div class="group">getting started</div>
+      <a href="../../index.html">Overview</a>
+      <a href="../../install/">Install</a>
+      <div class="group">guides</div>
+      <a href="../../contracts/">Writing contracts</a>
+      <a href="../../skills/">Agent skills</a>
+      <div class="group">reference</div>
+      <a class="active" href="index.html">CLI reference</a>
+      <a class="ext" href="https://github.com/hangarbay/ascii.lang">GitHub ↗</a>
+      <a class="ext" href="https://github.com/hangarbay/ascii.lang/releases">Releases ↗</a>
+    </nav>
+  </aside>
+
+  <main id="content">
+    <div class="crumbs"><a href="../../index.html">docs</a> / reference / cli</div>
+    <h1>CLI reference</h1>
+    <p class="lead">One binary, five commands: validate specs, serve the language rules, install
+    agent skills, and print version or help.</p>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>command</th><th>effect</th></tr>
+        <tr><td><code>ascii validate [path...]</code></td><td>validate specs from <code>ascii/</code> or explicit paths</td></tr>
+        <tr><td><code>ascii spec</code></td><td>print the embedded language specification</td></tr>
+        <tr><td><code>ascii rules</code></td><td>print the condensed rules checklist</td></tr>
+        <tr><td><code>ascii skill install</code></td><td>install bundled skills into detected agents</td></tr>
+        <tr><td><code>ascii --version</code></td><td>print the build version</td></tr>
+        <tr><td><code>ascii help</code></td><td>print usage</td></tr>
+      </table>
+    </div>
+
+    <h2 id="validate">ascii validate</h2>
+    <div class="code" data-lang="bash"><span class="lang">bash</span><button class="copy">copy</button><pre><span class="cmd">ascii</span> validate              <span class="cmt"># validate ascii/ recursively</span>
+<span class="cmd">ascii</span> validate <span class="arg">&lt;path&gt;</span>      <span class="cmt"># validate explicit files or directories</span>
+<span class="cmd">ascii</span> validate <span class="flag">--strict</span>    <span class="cmt"># treat warnings as failures</span>
+<span class="cmd">ascii</span> validate <span class="flag">--json</span>      <span class="cmt"># one stable JSON report</span>
+<span class="cmd">ascii</span> validate <span class="flag">--codes</span>     <span class="cmt"># list finding codes, layers, severities</span></pre></div>
+    <p>Without paths, <code>validate</code> discovers <code>.ascii</code> files under <code>ascii/</code>.
+    It reports all findings it can determine in one run and never rewrites specs.</p>
+
+    <h2 id="exit">Exit codes</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>code</th><th>meaning</th></tr>
+        <tr><td><code>0</code></td><td>clean run, no failing findings</td></tr>
+        <tr><td><code>1</code></td><td>findings failed validation</td></tr>
+        <tr><td><code>2</code></td><td>usage, I/O, or internal error</td></tr>
+      </table>
+    </div>
+    <p><code>--strict</code> additionally fails on warning findings. Warnings stay non-failing without it.</p>
+
+    <h2 id="spec-and-rules">Spec and rules</h2>
+    <div class="code" data-lang="bash"><span class="lang">bash</span><button class="copy">copy</button><pre><span class="cmd">ascii</span> spec                  <span class="cmt"># full language specification</span>
+<span class="cmd">ascii</span> rules                 <span class="cmt"># condensed rules checklist</span></pre></div>
+    <p>Both print plain UTF-8 text to stdout with no decoration. The text is embedded in the running
+    binary, so served rules always match the binary version.</p>
+
+    <h2 id="skill-install">ascii skill install</h2>
+    <div class="code" data-lang="bash"><span class="lang">bash</span><button class="copy">copy</button><pre><span class="cmd">ascii</span> skill install</pre></div>
+    <p>Installs the bundled skills into every detected agent skill directory. It takes no arguments
+    and leaves unbundled skills in place.</p>
+
+    <div class="pager">
+      <a class="prev" href="../../skills/"><span class="dir">previous</span>Agent skills</a>
+    </div>
+  </main>
+
+  <aside class="toc">
+    <nav aria-label="On this page">
+      <div class="group">on this page</div>
+      <a href="#validate">ascii validate</a>
+      <a href="#exit">Exit codes</a>
+      <a href="#spec-and-rules">Spec and rules</a>
+      <a href="#skill-install">ascii skill install</a>
+    </nav>
+  </aside>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>ascii-lang · Hangarbay</span>
+    <span class="right">
+      <a href="../../../index.html">home</a>
+      <a href="https://github.com/hangarbay/ascii.lang">source</a>
+      <a href="https://github.com/hangarbay/ascii.lang/releases">releases</a>
+    </span>
+  </div>
+</footer>
+<script src="../../../assets/docs.js"></script>
+</body>
+</html>

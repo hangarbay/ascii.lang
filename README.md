@@ -4,7 +4,7 @@
 [![Release](https://github.com/hangarbay/ascii.lang/actions/workflows/release.yml/badge.svg)](https://github.com/hangarbay/ascii.lang/actions/workflows/release.yml)
 [![Latest Release](https://img.shields.io/github/v/release/hangarbay/ascii.lang)](https://github.com/hangarbay/ascii.lang/releases/latest)
 
-ASCII-lang is a target-independent language for describing software behavior to people and coding LLMs. Write the authoritative project definition in `ascii/`; use that same definition to guide reviewed implementations in Go, Rust, or other target languages. ASCII-lang describes intent, not executable behavior or a guarantee of correctness.
+ASCII-lang is a target-independent contract language for describing settled software behavior to people and coding LLMs. Write the authoritative contract in `ascii/`; use that same contract to guide reviewed implementations in Go, Rust, or other target languages. It is not a brainstorming or design-exploration format: compare options and track tradeoffs outside `ascii/`, and keep open questions in non-normative `#` comments or surrounding project notes. ASCII-lang describes agreed behavior, not executable behavior or a guarantee of correctness.
 
 The language specification, including syntax, types, requirements, examples, high-level ASCII architecture diagrams, relationship diagrams for `is-a`, `has-a`, and composition, visual lifeline sequence diagrams with optional `alt` and `loop` frames, method traces, control-flow diagrams, decision trees, logic expressions, project organization, and translation rules, is in [specs/ASCII.md](specs/ASCII.md).
 
@@ -51,9 +51,16 @@ ascii skill install         # upsert skills for every detected agent
 
 Exit codes are `0` for a clean run, `1` when findings fail validation, and `2` for usage or I/O errors. Specification files and skill directories are never rewritten by `validate`; `skill install` writes only inside its destination.
 
-## LLM skill
+## LLM skills
 
-Four skills live in [`skills/`](skills/README.md): `ascii-ideate`, `ascii-change`, `ascii-review`, and `ascii-bootstrap`. The binary embeds them and installs them for every detected agent with `ascii skill install`.
+Four skills live in [`skills/`](skills/README.md), one per job:
+
+- `ascii-contract` writes a contract for behavior that has already been decided.
+- `ascii-change` updates the contract first, then code and tests follow it.
+- `ascii-review` checks a diff against the contract and reports gaps.
+- `ascii-bootstrap` drafts a provisional contract from legacy code.
+
+The binary embeds them and installs them for every detected agent with `ascii skill install`. Installed skills are preserved; only the four bundled directories are refreshed.
 
 ## Example
 
@@ -99,4 +106,4 @@ feature GroupOrders
     [] => {}
 ```
 
-Keep specs under `ascii/`, split related features into modules, and declare/import every domain type. For each target, give your coding LLM the spec and a separate target profile (language, version, framework, and output path). Have it surface ambiguities before implementation, map requirements to code and tests, and leave `ascii/` unchanged unless you explicitly revise the source of intent. Review generated code against the spec; generated implementations are proposals, not proof of conformance.
+Keep specs under `ascii/`, split related features into modules, and declare/import every domain type. For each target, give your coding LLM the contract and a separate target profile (language, version, framework, and output path). Have it surface ambiguities before implementation, map requirements to code and tests, and leave `ascii/` unchanged unless you explicitly revise the contract. Review generated code against the contract; generated implementations are proposals, not proof of conformance.

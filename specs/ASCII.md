@@ -2,13 +2,15 @@
 
 Version 0.1.0
 
-ASCII-lang is a target-independent language for specifying software that people and coding LLMs can read and write. An ASCII-lang project is the authoritative description of intended behavior. It is not source code in Go, Rust, or another implementation language, and it does not prescribe how a runtime executes a program. Implementations in target languages are derived artifacts that must satisfy this specification.
+ASCII-lang is a target-independent contract language for describing settled software behavior that people and coding LLMs can read and write. An ASCII-lang project is the authoritative contract for behavior that has already been decided. It is not a brainstorming or design-exploration format, and it does not record option comparisons or undecided scope. It is not source code in Go, Rust, or another implementation language, and it does not prescribe how a runtime executes a program. Implementations in target languages are derived artifacts that must satisfy this specification.
 
 The language deliberately combines structured declarations, prose, pseudocode, sequence diagrams, method traces, control-flow diagrams, decision trees, and logic expressions. These complementary views make both requirements and the path through a system explicit enough to guide implementation and review without pretending that every useful requirement can be formalized.
 
+Open questions and other non-binding notes stay outside the normative language. Record them in `#` comments, surrounding project notes, or a review report, and keep them out of requirements, invariants, decision branches, and normative examples. A specification never resolves an open question by inventing a behavior.
+
 ## 1. Conformance and interpretation
 
-A conforming document follows the syntax and meanings defined here. An implementation conforms to a document when it satisfies all applicable declarations, requirements, invariants, error behavior, and concrete examples, traces, and diagrams. A document may leave behavior underdetermined; implementers must not treat missing information as an implicit requirement.
+A conforming document follows the syntax and meanings defined here. An implementation conforms to a document when it satisfies all applicable declarations, requirements, invariants, error behavior, and concrete examples, traces, and diagrams. A document may leave behavior underdetermined; implementers must not treat missing information as an implicit requirement. Comments and other non-binding notes are context, not obligations, and do not resolve underdetermination.
 
 Interpretation priority, highest first:
 
@@ -25,7 +27,7 @@ Keywords `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, and `MAY` are normative. `S
 
 ## 2. Files and project organization
 
-An ASCII-lang project SHOULD keep its authoritative specifications under the visible `ascii/` directory. This makes intent discoverable and reviewable as a first-class source rather than hidden tool metadata. The project MAY configure another source directory when required by existing conventions; the language itself does not require a particular filesystem location. UTF-8 text and LF line endings are used. File names end in `.ascii`; names should be stable and use lowercase words separated by hyphens. Directories organize related capabilities, not target-language output.
+An ASCII-lang project SHOULD keep its authoritative specifications under the visible `ascii/` directory. This makes intent discoverable and reviewable as a first-class source rather than hidden tool metadata. The project MAY configure another source directory when required by existing conventions; the language itself does not require a particular filesystem location. UTF-8 text and LF line endings are used. File names end in `.ascii`; names should be stable and use lowercase words separated by hyphens. Directories organize related capabilities, not target-language output. Brainstorming notes, option comparisons, and design exploration live outside `ascii/`; the directory holds only accepted behavior.
 
 ```text
 project/
@@ -149,7 +151,7 @@ Types may carry constraints in prose or requirements, such as `Integer greater t
 
 A requirement is a testable statement about permitted inputs, outputs, side effects, ordering, state, errors, performance, or other externally meaningful behavior. Prefer one requirement per statement. Use normative keywords for obligations. A statement without a normative keyword is explanatory and MUST NOT override an explicit normative requirement.
 
-Requirements SHOULD state relevant preconditions, postconditions, bounds, and observable effects. Vague adjectives such as "fast", "secure", "valid", or "reasonable" MUST be replaced with measurable or reviewable criteria when they affect correctness. If a criterion is not yet known, state it as an open question rather than inventing a value.
+Requirements SHOULD state relevant preconditions, postconditions, bounds, and observable effects. Vague adjectives such as "fast", "secure", "valid", or "reasonable" MUST be replaced with measurable or reviewable criteria when they affect correctness. If a criterion is not yet known, leave the affected behavior out of normative statements and record the open question in a `#` comment or surrounding project notes rather than inventing a value. Do not encode it as a requirement or a normative example.
 
 An `algorithm` block describes behavior in readable pseudocode. Pseudocode is descriptive, not directly executable; it does not inherit syntax or semantics from a programming language. Unless a requirement says otherwise, the algorithm MUST be read consistently with all normative requirements. If the algorithm and a requirement disagree, the requirement takes precedence and the inconsistency MUST be reported.
 
@@ -371,7 +373,7 @@ Translation is not proof of correctness. Reviewers MUST evaluate the implementat
 
 ## 14. Diagnostics and unresolved intent
 
-A conforming authoring or translation workflow SHOULD report diagnostics with the module, feature, and relevant declaration. Diagnostics SHOULD distinguish syntax errors, unresolved names, type mismatches, contradictions, and ambiguity. An unresolved question is not a license to invent behavior. It MUST either be resolved by the author or carried forward as an explicit limitation that blocks claims of conformance for the affected behavior.
+A conforming authoring or translation workflow SHOULD report diagnostics with the module, feature, and relevant declaration. Diagnostics SHOULD distinguish syntax errors, unresolved names, type mismatches, contradictions, and ambiguity. An unresolved question is not a license to invent behavior. Record it outside the normative language, as a non-normative `#` comment or a limitation in surrounding notes; it MUST NOT be expressed as a requirement, invariant, or normative example. It MUST either be resolved by the author or carried forward as an explicit limitation that blocks claims of conformance for the affected behavior.
 
 ## 15. Minimal example
 

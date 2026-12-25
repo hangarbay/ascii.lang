@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ascii-lang · contracts for settled software behavior</title>
+<meta name="description" content="ASCII-lang is a target-independent contract language for software whose behavior is already decided. Validate contracts, share them with coding agents, and review implementations against them.">
+<link rel="icon" type="image/svg+xml" href="assets/ascii.svg">
+<link rel="stylesheet" href="assets/site.css">
+<meta name="theme-color" content="#11111b">
+</head>
+<body>
+<a class="skip" href="#content">skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><img class="mark" src="assets/ascii.svg" alt="ascii-lang"></a>
+    <nav class="topnav">
+      <a href="docs/">docs</a>
+      <a href="docs/contracts/">contracts</a>
+      <a href="docs/reference/cli/">cli</a>
+      <a class="btn small" href="https://github.com/hangarbay/ascii.lang">GitHub</a>
+    </nav>
+    <button class="menu-btn" aria-expanded="false" aria-label="Toggle navigation">menu</button>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero">
+    <h1>Contracts for behavior you have<br><span class="hl">already decided</span></h1>
+    <p class="lede">
+      <code>ascii-lang</code> is a contract language for settled software behavior. Write the accepted
+      behavior once under <code>ascii/</code>, validate it, and let humans and coding agents implement,
+      review, and change against it. It is not a brainstorming format.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="docs/install/">Install ascii</a>
+      <a class="btn" href="docs/">Read the docs</a>
+      <a class="btn" href="https://github.com/hangarbay/ascii.lang">View source</a>
+    </div>
+    <div class="chips">
+      <span class="chip">macOS · Linux</span>
+      <span class="chip">Go 1.24+</span>
+      <span class="chip">plain text specs</span>
+      <span class="chip">agent skills</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Why ascii-lang</h2>
+    <p>Options, tradeoffs, and design exploration live outside the repository. What lands in
+    <code>ascii/</code> is the contract the team has accepted.</p>
+    <div class="cards four">
+      <div class="card">
+        <b>One source of intent</b>
+        <span>Types, requirements, examples, and diagrams live beside the code in plain
+        <code>.ascii</code> files, reviewable as a first-class source.</span>
+      </div>
+      <div class="card">
+        <b>Validation you can run</b>
+        <span><code>ascii validate</code> checks structure, names, diagrams, and policy before the
+        contract reaches an implementation.</span>
+      </div>
+      <div class="card">
+        <b>Target independent</b>
+        <span>The same contract guides Go, Rust, or any target through a small language profile
+        next to the specs.</span>
+      </div>
+      <div class="card">
+        <b>Agent-ready</b>
+        <span><code>ascii skill install</code> gives coding agents skills for writing, changing,
+        reviewing, and bootstrapping contracts.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>A contract in practice</h2>
+    <div class="code" data-lang="ascii"><span class="lang">ascii</span><button class="copy">copy</button><pre><span class="kw">module</span> calculator
+
+<span class="kw">feature</span> Calculator
+  input: None
+  output: None
+
+  <span class="kw">MUST</span> raise DivisionByZero when the divisor is zero.
+  <span class="kw">MUST</span> truncate integer division toward zero.
+
+  <span class="kw">operation</span> Divide(left: Integer, right: Integer) -&gt; Integer
+    <span class="kw">algorithm</span>
+      if right equals zero:
+        raise DivisionByZero
+      return left divided by right, truncated toward zero
+
+  <span class="kw">example</span> division-by-zero
+    Divide(4, 0) =&gt; raise DivisionByZero</pre></div>
+    <p>The full example lives in <a href="https://github.com/hangarbay/ascii.lang/tree/main/docs/examples">docs/examples</a>.
+    Non-normative notes stay in <code>#</code> comments; requirements and normative examples never encode open questions.</p>
+  </section>
+
+  <section class="section">
+    <h2>Install</h2>
+    <div class="code" data-lang="bash"><span class="lang">bash</span><button class="copy">copy</button><pre><span class="cmd">brew</span> tap hangarbay/homebrew.repo https://github.com/hangarbay/homebrew.repo.git
+<span class="cmd">brew</span> install hangarbay/homebrew.repo/ascii
+<span class="cmd">ascii</span> skill install</pre></div>
+    <p>On RPM-based Linux, use the HangarBay repository. Go users can build directly from source.
+    <a href="docs/install/">All install options →</a></p>
+  </section>
+
+  <section class="section">
+    <h2>Documentation</h2>
+    <div class="cards four">
+      <a class="card" href="docs/install/">
+        <b>Install</b>
+        <span>Install the binary or build from source.</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="docs/contracts/">
+        <b>Writing contracts</b>
+        <span>Structure a feature, keep it normative, validate it.</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="docs/reference/cli/">
+        <b>CLI reference</b>
+        <span>Every command, flag, and exit code.</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="docs/skills/">
+        <b>Agent skills</b>
+        <span>Contract, change, review, and bootstrap workflows.</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>ascii-lang · Hangarbay</span>
+    <span class="right">
+      <a href="docs/">docs</a>
+      <a href="https://github.com/hangarbay/ascii.lang">source</a>
+      <a href="https://github.com/hangarbay/ascii.lang/releases">releases</a>
+    </span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

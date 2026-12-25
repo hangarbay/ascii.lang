@@ -2,10 +2,10 @@
 
 Four skills ship with this repository, each in its own directory:
 
-- `ascii-ideate`: design a feature or project in ASCII-lang before code exists.
-- `ascii-change`: keep specs and implementation aligned while changing code.
-- `ascii-review`: review a pull request against the specs and report gaps, mismatches, and coverage holes.
-- `ascii-bootstrap`: draft a provisional spec from a legacy codebase.
+- `ascii-contract`: write a contract for behavior that has already been decided, without brainstorming or inventing answers to open questions.
+- `ascii-change`: keep contracts and implementation aligned while changing code.
+- `ascii-review`: review a pull request against the contract and report gaps, mismatches, and coverage holes.
+- `ascii-bootstrap`: draft a provisional contract from a legacy codebase, while clearly separating inferred behavior from verified intent.
 
 ## Installing
 

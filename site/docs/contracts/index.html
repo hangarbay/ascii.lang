@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing contracts · ascii-lang docs</title>
+<meta name="description" content="Structure an ASCII-lang contract, keep it normative, and validate it before implementation.">
+<link rel="icon" type="image/svg+xml" href="../../assets/ascii.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><img class="mark" src="../../assets/ascii.svg" alt="ascii-lang"></a>
+    <span class="group">docs</span>
+    <nav class="topnav">
+      <a href="../index.html" class="active">docs</a>
+      <a href="../../index.html">home</a>
+      <a class="btn small" href="https://github.com/hangarbay/ascii.lang">GitHub</a>
+    </nav>
+    <button class="menu-btn" aria-expanded="false" aria-label="Toggle navigation">menu</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav aria-label="Docs navigation">
+      <div class="group">getting started</div>
+      <a href="../index.html">Overview</a>
+      <a href="index.html">Install</a>
+      <div class="group">guides</div>
+      <a class="active" href="index.html">Writing contracts</a>
+      <a href="../skills/">Agent skills</a>
+      <div class="group">reference</div>
+      <a href="../reference/cli/">CLI reference</a>
+      <a class="ext" href="https://github.com/hangarbay/ascii.lang">GitHub ↗</a>
+      <a class="ext" href="https://github.com/hangarbay/ascii.lang/releases">Releases ↗</a>
+    </nav>
+  </aside>
+
+  <main id="content">
+    <div class="crumbs"><a href="../index.html">docs</a> / guides / writing contracts</div>
+    <h1>Writing contracts</h1>
+    <p class="lead">Write accepted behavior, not exploration. If options or scope are still open,
+    stop and settle them outside <code>ascii/</code> first.</p>
+
+    <h2 id="decide-first">Decide first</h2>
+    <p>ASCII-lang is not a design diary. Compare options and track tradeoffs outside the contract.
+    When you reach an accepted decision, encode exactly that.</p>
+    <div class="callout warn">
+      <b>Open questions</b>
+      <p>Unresolved points go in non-normative <code>#</code> comments or surrounding notes. Never turn
+      one into a requirement, invariant, decision branch, or normative example.</p>
+    </div>
+
+    <h2 id="structure">Structure</h2>
+    <p>Write in this order, because each step constrains the next:</p>
+    <ol>
+      <li>types, enums, and errors</li>
+      <li><code>architecture</code>, and <code>relationships</code> when domain entities exist</li>
+      <li><code>input</code>, <code>output</code>, and operation signatures</li>
+      <li><code>MUST</code>, <code>MUST NOT</code>, and <code>SHOULD</code> requirements</li>
+      <li>one representative success <code>sequence</code>, plus a failure path when meaningful</li>
+      <li><code>flow</code>, <code>decision</code>, and <code>logic</code> where they matter</li>
+      <li>at least one concrete <code>example</code></li>
+    </ol>
+    <p>Each feature declares <code>input</code> and <code>output</code>, using <code>None</code> when
+    absent. Every operation declares parameters and a result type.</p>
+
+    <h2 id="example">Example</h2>
+    <div class="code" data-lang="ascii"><span class="lang">ascii</span><button class="copy">copy</button><pre><span class="kw">module</span> calculator
+
+<span class="kw">enum</span> ArithmeticError
+  DivisionByZero
+
+<span class="kw">feature</span> Calculator
+  input: None
+  output: None
+
+  <span class="kw">MUST</span> raise DivisionByZero when the divisor is zero.
+  <span class="kw">MUST</span> truncate integer division toward zero.
+
+  <span class="kw">operation</span> Divide(left: Integer, right: Integer) -&gt; Integer
+    <span class="kw">algorithm</span>
+      if right equals zero:
+        raise DivisionByZero
+      return left divided by right, truncated toward zero
+
+  <span class="kw">example</span> division-by-zero
+    Divide(4, 0) =&gt; raise DivisionByZero</pre></div>
+    <p>More complete examples live in the repository's
+    <a href="https://github.com/hangarbay/ascii.lang/tree/main/docs/examples">docs/examples</a> tree.</p>
+
+    <h2 id="validate">Validate</h2>
+    <div class="code" data-lang="bash"><span class="lang">bash</span><button class="copy">copy</button><pre><span class="cmd">ascii</span> validate</pre></div>
+    <p>Structural, semantic, diagram, and policy findings are reported together. Errors block
+    implementation; warnings are policy calls you should fix or explain.</p>
+
+    <h2 id="handoff">Handoff</h2>
+    <ul>
+      <li>Give the coding agent the contract and a target profile (language, version, framework, output path).</li>
+      <li>Map each normative requirement to code and to a test.</li>
+      <li>Do not claim conformance because tests pass; review the code against the contract.</li>
+    </ul>
+
+    <div class="pager">
+      <a class="prev" href="../install/"><span class="dir">previous</span>Install</a>
+      <a class="next" href="../skills/"><span class="dir">next</span>Agent skills</a>
+    </div>
+  </main>
+
+  <aside class="toc">
+    <nav aria-label="On this page">
+      <div class="group">on this page</div>
+      <a href="#decide-first">Decide first</a>
+      <a href="#structure">Structure</a>
+      <a href="#example">Example</a>
+      <a href="#validate">Validate</a>
+      <a href="#handoff">Handoff</a>
+    </nav>
+  </aside>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>ascii-lang · Hangarbay</span>
+    <span class="right">
+      <a href="../../index.html">home</a>
+      <a href="https://github.com/hangarbay/ascii.lang">source</a>
+      <a href="https://github.com/hangarbay/ascii.lang/releases">releases</a>
+    </span>
+  </div>
+</footer>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>
