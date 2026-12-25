@@ -1,57 +1,109 @@
-# ascii.lang
+# ascii-lang
 
-[![Build](https://github.com/hangarbay/ascii.lang/actions/workflows/ci.yml/badge.svg)](https://github.com/hangarbay/ascii.lang/actions/workflows/ci.yml)
-[![Release](https://github.com/hangarbay/ascii.lang/actions/workflows/release.yml/badge.svg)](https://github.com/hangarbay/ascii.lang/actions/workflows/release.yml)
-[![Latest Release](https://img.shields.io/github/v/release/hangarbay/ascii.lang)](https://github.com/hangarbay/ascii.lang/releases/latest)
+<p align="center">
+  <img src="assets/ascii.svg" alt="ascii-lang: contracts for settled software behavior" width="640">
+  <br />
+  <em>Contracts for behavior you have already decided.</em>
+</p>
 
-ASCII-lang is a target-independent contract language for describing settled software behavior to people and coding LLMs. Write the authoritative contract in `ascii/`; use that same contract to guide reviewed implementations in Go, Rust, or other target languages. It is not a brainstorming or design-exploration format: compare options and track tradeoffs outside `ascii/`, and keep open questions in non-normative `#` comments or surrounding project notes. ASCII-lang describes agreed behavior, not executable behavior or a guarantee of correctness.
+<p align="center">
+  <a href="https://github.com/hangarbay/ascii.lang/releases"><img src="https://img.shields.io/github/v/release/hangarbay/ascii.lang" alt="Latest release"></a>
+  <a href="https://github.com/hangarbay/ascii.lang/actions/workflows/ci.yml"><img src="https://github.com/hangarbay/ascii.lang/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/hangarbay/ascii.lang" alt="Go version"></a>
+  <a href="https://github.com/hangarbay/homebrew.repo"><img src="https://img.shields.io/badge/homebrew-hangarbay%2Fhomebrew.repo-orange" alt="Homebrew tap"></a>
+  <a href="https://hangarbay.github.io/rpm.repo/"><img src="https://img.shields.io/badge/rpm-hangarbay.github.io%2Frpm.repo-blue" alt="RPM repository"></a>
+</p>
 
-The language specification, including syntax, types, requirements, examples, high-level ASCII architecture diagrams, relationship diagrams for `is-a`, `has-a`, and composition, visual lifeline sequence diagrams with optional `alt` and `loop` frames, method traces, control-flow diagrams, decision trees, logic expressions, project organization, and translation rules, is in [specs/ASCII.md](specs/ASCII.md).
+ASCII-lang is a target-independent contract language for describing settled
+software behavior to people and coding LLMs. Write the authoritative contract in
+`ascii/`; use that same contract to guide reviewed implementations in Go, Rust,
+or other target languages.
 
-## Command-line tool
+ASCII-lang is not a brainstorming or design-exploration format. Compare options
+and track tradeoffs outside `ascii/`, and keep open questions in non-normative
+`#` comments or surrounding project notes. What lands in `ascii/` is the behavior
+the team has accepted.
 
-The `ascii` binary validates specifications and serves the language rules, so agents and CI read the same versioned source of truth.
+Full documentation, including the language specification, examples, validation
+rules, and agent workflows, lives at [specs/ASCII.md](specs/ASCII.md) and
+[docs/examples/](docs/examples/). The static docs site source is in [site/](site/).
 
-On macOS, install with Homebrew:
+## Why ascii-lang
 
-```sh
+- **One authoritative contract.** Types, requirements, examples, and diagrams
+  live in plain `.ascii` files beside the code and review like source.
+- **Contract-only by design.** Open questions stay non-normative; requirements
+  and examples state what has been decided.
+- **Checkable before implementation.** `ascii validate` reports structure,
+  names, diagrams, and policy findings without rewriting specs.
+- **Target independent.** A separate language profile selects the target while
+  the shared contract stays the same.
+- **Agent-ready.** Four bundled skills cover contract writing, changes, review,
+  and bootstrapping from legacy code.
+
+## Installation
+
+Homebrew (macOS and Linux):
+
+```bash
 brew tap hangarbay/homebrew.repo https://github.com/hangarbay/homebrew.repo.git
 brew install hangarbay/homebrew.repo/ascii
-ascii skill install
 ```
 
-On RPM-based Linux, configure the HangarBay repository and install with Yum or DNF:
+Yum / DNF (Fedora, RHEL, Rocky, AlmaLinux):
 
-```sh
-sudo tee /etc/yum.repos.d/hangarbay.repo >/dev/null <<'EOF'
+```bash
+sudo tee /etc/yum.repos.d/hangarbay.repo <<'EOF'
 [hangarbay]
-name=HangarBay RPM Repository
+name=HangarBay
 baseurl=https://hangarbay.github.io/rpm.repo/
 enabled=1
 gpgcheck=0
 EOF
-sudo yum install ascii
+sudo dnf install ascii
 ```
 
-Use `sudo dnf install ascii` on distributions that use DNF, then run `ascii skill install`. Successful tagged releases trigger an immediate repository rebuild; a daily refresh also reconciles published releases. The release workflow requires an `RPM_REPO_GITHUB_TOKEN` Actions secret with workflow dispatch permission for `hangarbay/rpm.repo`.
+Go:
 
-To build from source instead, run `go build ./cmd/ascii` or `make release`.
+```bash
+go install github.com/hangarbay/ascii.lang/cmd/ascii@latest
+```
 
-```sh
+From source (Go >= 1.24):
+
+```bash
+make release            # tests, then builds dist/ascii-*
+```
+
+Then install the agent skills:
+
+```bash
+ascii skill install
+```
+
+## Quick start
+
+```bash
 ascii validate              # validate ascii/ recursively
 ascii validate --strict     # treat policy warnings as failures
 ascii validate --json       # stable JSON report for CI and agents
 ascii validate --codes      # list finding codes, layers, and severities
-
-`ascii validate --codes` prints the current rule registry; the versioned codes come from the binary itself. The `ascii` command name shadows the classic `ascii(1)` utility on a few Linux distributions only; prefer Go's `GOPATH/bin` or package-manager paths, which take precedence.
 ascii spec                  # full language specification
 ascii rules                 # condensed rules checklist
 ascii skill install         # upsert skills for every detected agent
 ```
 
-Exit codes are `0` for a clean run, `1` when findings fail validation, and `2` for usage or I/O errors. Specification files and skill directories are never rewritten by `validate`; `skill install` writes only inside its destination.
+`ascii validate --codes` prints the current rule registry; the versioned codes
+come from the binary itself. The `ascii` command name shadows the classic
+`ascii(1)` utility on a few Linux distributions only; package-manager and
+`GOPATH/bin` paths take precedence.
 
-## LLM skills
+Exit codes are `0` for a clean run, `1` when findings fail validation, and `2`
+for usage or I/O errors. Specification files and skill directories are never
+rewritten by `validate`; `skill install` writes only inside its destination and
+preserves skills it does not bundle.
+
+## Agent skills
 
 Four skills live in [`skills/`](skills/README.md), one per job:
 
@@ -60,7 +112,8 @@ Four skills live in [`skills/`](skills/README.md), one per job:
 - `ascii-review` checks a diff against the contract and reports gaps.
 - `ascii-bootstrap` drafts a provisional contract from legacy code.
 
-The binary embeds them and installs them for every detected agent with `ascii skill install`. Installed skills are preserved; only the four bundled directories are refreshed.
+The binary embeds them and installs them for every detected agent with
+`ascii skill install`.
 
 ## Example
 
@@ -106,4 +159,10 @@ feature GroupOrders
     [] => {}
 ```
 
-Keep specs under `ascii/`, split related features into modules, and declare/import every domain type. For each target, give your coding LLM the contract and a separate target profile (language, version, framework, and output path). Have it surface ambiguities before implementation, map requirements to code and tests, and leave `ascii/` unchanged unless you explicitly revise the contract. Review generated code against the contract; generated implementations are proposals, not proof of conformance.
+Keep contracts under `ascii/`, split related features into modules, and
+declare/import every domain type. For each target, give your coding LLM the
+contract and a separate target profile (language, version, framework, and output
+path). Have it surface ambiguities before implementation, map requirements to
+code and tests, and leave `ascii/` unchanged unless you explicitly revise the
+contract. Review generated code against the contract; generated implementations
+are proposals, not proof of conformance.
