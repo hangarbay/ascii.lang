@@ -4,7 +4,7 @@ VERSION ?= 0.1.0
 DIST := dist
 TAG := v$(VERSION)
 
-.PHONY: all run build test integTest release publish dist install fmt vet validate clean
+.PHONY: all run build test integTest release publish dist install fmt vet validate site site-build site-serve clean
 
 all: build
 
@@ -71,5 +71,14 @@ validate: build
 	./$(BINARY) validate ascii
 	./$(BINARY) validate docs/examples --strict
 
+site-build:
+	rm -rf _site
+	mkdir -p _site
+	cp -R site/. _site/
+	rm -f _site/site_test.go
+
+site: site-build
+	python3 -m http.server 8080 --directory _site
+
 clean:
-	rm -rf bin $(DIST)
+	rm -rf bin $(DIST) _site
